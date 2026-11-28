@@ -102,7 +102,6 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
       dev('d-primary-light', 'Master Bed Room', 'primary', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(5 * MIN), 900),
       dev('d-primary-fan', 'Master Bedroom Fan', 'primary', 'fan', 'smartthings', 'Honeywell', __PUBLIC__ ? 'Z-Wave fan control' : 'Z-Wave fan control 0039-4944-3131', 'Z-Wave', 'online', ago(5 * MIN), 900),
       dev('d-man-door', 'Man Door Light', 'mandoor', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(4 * MIN), 900),
-      dev('d-front-outdoor', 'Front Outdoor Light', 'outside', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(4 * MIN), 900),
       dev('d-screen-porch', 'Screen Porch', 'outside', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(4 * MIN), 900, 'Sometimes slow to respond (prototype demo)'),
       dev('d-media-light', 'Media Room Light', 'media', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(6 * MIN), 900),
       dev('d-bedroom1', __PUBLIC__ ? 'Bedroom 1 Light' : 'John’s Room Light', 'bedroom1', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(9 * MIN), 900),
@@ -143,7 +142,6 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
       light('l-kitchen', 'd-kitchen', 'Kitchen Lights', 'kitchen', false, 100, null, { b: true }, ago(2 * HOUR)),
       light('l-primary', 'd-primary-light', 'Master Bedroom Light', 'primary', true, 80, null, { b: true }, ago(40 * MIN)),
       light('l-man-door', 'd-man-door', 'Man Door Light', 'mandoor', true, 80, null, { b: true }, ago(70 * MIN)),
-      light('l-front-outdoor', 'd-front-outdoor', 'Front Outdoor Light', 'outside', false, 100, null, { b: true }, ago(5 * HOUR)),
       light('l-screen-porch', 'd-screen-porch', 'Screen Porch', 'outside', false, 100, null, { b: true }, ago(6 * HOUR)),
       light('l-media', 'd-media-light', 'Media Room Light', 'media', true, 80, null, { b: true }, ago(50 * MIN)),
       light('l-bedroom1', 'd-bedroom1', __PUBLIC__ ? 'Bedroom 1 Light' : 'John’s Room Light', 'bedroom1', false, 100, null, { b: true }, ago(4 * HOUR)),
@@ -169,21 +167,21 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
         name: 'Arriving Home',
         icon: 'arrive',
         description: 'Outside lights and the kitchen on',
-        targets: { 'l-man-door': { on: true }, 'l-front-porch': { on: true }, 'l-front-outdoor': { on: true }, 'l-kitchen': { on: true } },
+        targets: { 'l-man-door': { on: true }, 'l-front-porch': { on: true }, 'l-kitchen': { on: true } },
       },
       {
         id: 'scene-leave',
         name: 'Leaving Home',
         icon: 'leave',
         description: 'Indoor lights off, outdoor lights on',
-        targets: { ...allLights(false), 'l-front-porch': { on: true }, 'l-man-door': { on: true }, 'l-front-outdoor': { on: true } },
+        targets: { ...allLights(false), 'l-front-porch': { on: true }, 'l-man-door': { on: true } },
       },
       {
         id: 'scene-evening',
         name: 'Evening',
         icon: 'evening',
         description: 'Living room, kitchen and the front of the house on',
-        targets: { 'l-living': { on: true }, 'l-kitchen': { on: true }, 'l-front-porch': { on: true }, 'l-front-outdoor': { on: true } },
+        targets: { 'l-living': { on: true }, 'l-kitchen': { on: true }, 'l-front-porch': { on: true } },
       },
       {
         id: 'scene-movie',
@@ -423,7 +421,7 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
 
 /** Every sample light set to one state (for whole-house scenes). */
 function allLights(on: boolean): Record<string, { on: boolean }> {
-  const ids = ['l-living','l-kitchen','l-primary','l-man-door','l-front-outdoor','l-screen-porch','l-media','l-bedroom1','l-upstairs','l-bedroom2','l-bedroom3','l-bedroom4','l-front-porch'];
+  const ids = ['l-living','l-kitchen','l-primary','l-man-door','l-screen-porch','l-media','l-bedroom1','l-upstairs','l-bedroom2','l-bedroom3','l-bedroom4','l-front-porch'];
   return Object.fromEntries(ids.map((id) => [id, { on }]));
 }
 
