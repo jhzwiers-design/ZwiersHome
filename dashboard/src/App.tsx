@@ -2,7 +2,7 @@
  * App — routes to a screen and handles the global states every screen shares:
  * configuration errors, the initial connection (loading), and dialogs/toasts.
  */
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { cancelConfirm, ConfirmHost } from '@/components/ConfirmDialog';
 import { Toaster } from '@/components/Toaster';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -13,12 +13,13 @@ import { AppShell } from '@/layout/AppShell';
 import { useHome } from '@/store/home';
 import type { HomeSnapshot } from '@/data/types';
 import { Overview } from '@/screens/Overview';
-import { Lighting } from '@/screens/Lighting';
-import { Climate } from '@/screens/Climate';
-import { PoolSpa } from '@/screens/PoolSpa';
-import { Security } from '@/screens/Security';
-import { Devices } from '@/screens/Devices';
-import { Settings } from '@/screens/Settings';
+// Pages other than the Overview and the wall display load on first visit (smaller first download).
+const Lighting = lazy(() => import('@/screens/Lighting').then((m) => ({ default: m.Lighting })));
+const Climate = lazy(() => import('@/screens/Climate').then((m) => ({ default: m.Climate })));
+const PoolSpa = lazy(() => import('@/screens/PoolSpa').then((m) => ({ default: m.PoolSpa })));
+const Security = lazy(() => import('@/screens/Security').then((m) => ({ default: m.Security })));
+const Devices = lazy(() => import('@/screens/Devices').then((m) => ({ default: m.Devices })));
+const Settings = lazy(() => import('@/screens/Settings').then((m) => ({ default: m.Settings })));
 import { useWallCalm, Wall } from '@/screens/Wall';
 
 const SCREENS: Record<Exclude<Route, 'wall'>, (p: { s: HomeSnapshot }) => React.ReactNode> = {
@@ -98,7 +99,9 @@ export function App() {
         {ready ? (
           <div key={route} className="animate-zh-page">
             <ErrorBoundary resetKey={route}>
-              <Screen s={snapshot} />
+              <Suspense fallback={<LoadingScreen />}>
+                <Screen s={snapshot} />
+              </Suspense>
             </ErrorBoundary>
           </div>
         ) : (

@@ -57,7 +57,7 @@ export const useHome = create<HomeStore>((set, get) => ({
     try {
       validateCommand(cmd, snapshot, config);
     } catch (e) {
-      get().notify({ tone: 'error', title: 'Not sent', detail: errorText(e) });
+      get().notify({ tone: 'error', title: 'Not sent: nothing changed', detail: errorText(e) });
       return false;
     }
 
@@ -67,7 +67,7 @@ export const useHome = create<HomeStore>((set, get) => ({
       get().notify({ tone: 'success', title: labels.success, detail: result.note });
       return true;
     } catch (e) {
-      get().notify({ tone: 'error', title: 'Command failed', detail: errorText(e) });
+      get().notify({ tone: 'error', title: "That didn't work: nothing changed", detail: errorText(e) });
       return false;
     } finally {
       set((s) => {

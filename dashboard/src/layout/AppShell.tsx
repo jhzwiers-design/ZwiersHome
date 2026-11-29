@@ -217,7 +217,7 @@ function BottomNav({ route }: { route: Route }) {
         ref={listRef}
         className="tile relative grid h-[var(--bottom-nav-h)] grid-cols-7 items-center rounded-[28px]! bg-surface/88! px-1 shadow-[var(--shadow)] backdrop-blur-xl"
       >
-        <span aria-hidden className="pointer-events-none absolute top-0 left-0 rounded-[20px] bg-accent-soft" style={style} />
+        <span aria-hidden className="pointer-events-none absolute top-0 left-0 rounded-[20px] bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] ring-1 ring-[color-mix(in_srgb,var(--accent)_28%,transparent)]" style={style} />
         {NAV.map((item) => {
           const active = item.id === route;
           const Icon = item.icon;

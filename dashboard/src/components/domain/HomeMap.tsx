@@ -69,7 +69,7 @@ function Toggle<T extends string>({ label, value, onChange, options }: { label: 
           aria-checked={value === v}
           onClick={() => onChange(v)}
           className={cx(
-            'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-label font-medium transition-colors duration-[var(--dur)]',
+            'inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-label font-medium transition-colors duration-[var(--dur)] active:scale-95',
             value === v ? 'bg-fg text-bg' : 'text-muted hover:text-fg',
           )}
         >

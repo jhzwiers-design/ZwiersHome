@@ -71,7 +71,7 @@ All motion is 150–420 ms, uses `--ease-out` (deceleration) or `--ease-spring` 
 - **Feedback:** scenes show a spinner then a green tick; thermostat changes show Adjusting… → Sending… → Set ✓ (or a plain-language failure).
 
 ### Thermostat dial (`src/components/Dial.tsx`, maths in `src/lib/dial.ts`)
-- Drag the handle with a finger, mouse or trackpad; tap anywhere on the ring to jump there. 1 °F steps.
+- Drag the handle with a finger, mouse or trackpad, in 1 °F steps. Only the handle (a generous ~52 px grab zone) starts a drag: tapping the ring never jumps the temperature, and a finger scrolling the page over the dial changes nothing.
 - Grabbing the handle never makes it jump; the gap at the bottom of the ring pins to the nearest end instead of flipping min↔max.
 - Keyboard: arrows ±1, Page Up/Down ±5, Home/End. Screen readers see a slider with "Heat to 71°".
 - The target (red arc + big number) is separate from the room temperature (small tick on the ring + "now 69.6°").
@@ -81,7 +81,8 @@ Key components:
 - **`Section` / `Tile` / `IconChip` / `Metric`**: the rounded tiles every screen is built from.
 - **`Dial` / `ThermostatControl`**: the draggable thermostat (dial and compact variants).
 - **`ArcGauge`**: read-only round gauge for pool/spa water.
-- **`HomeMap`**: floor plan with a 3D/2D view; rooms glow when their lights are on, and clicking a room opens its lights.
+- **`HomeMap`**: floor plan with a 3D/2D view and a **Lights / Cameras** layer switch. In Lights, rooms glow when lit. In Cameras, rooms go neutral and each camera shows its field-of-view cone, name and a motion pulse. Tapping a room or camera opens its panel: camera preview first, then lights and fans.
+- **`ExteriorLightingPanel`**: Gemstone Hub2 controls (Now Playing, colour, brightness, effects, speed, zones, design library, read-only schedule).
 - **`SceneButton`**: icon, name, description, pending and success states.
 - **`StatusIndicator` / `StatusDot`**: On / Online / Off / Offline / Unavailable, by shape and wording as well as colour.
 - **`Toggle`, `RangeSlider`, `Stepper`, `Segmented`**, **`ConfirmDialog` (`useConfirm`)**, **`Toaster`**, **`ThemeSwitch`**.
@@ -89,14 +90,31 @@ Key components:
 
 ### Wall display
 See [docs/04-wall-display.md](../docs/04-wall-display.md) for the iPad set-up.
-- `#/wall` is the ambient **Home display**: time, date, both thermostats, pool, spa, lights, front door, alerts and three scene buttons. It never scrolls (landscape or portrait); sizes follow the screen height.
+- `#/wall` is the ambient **Home display**: time, date, all three thermostat zones, pool, spa, lights (inside and outside), front door, alerts and three scene buttons. It never scrolls (landscape or portrait); sizes follow the screen height.
 - Opening it turns on **wall mode** for that device: the full menu is replaced by a dock (Home, Lights, Climate, Pool & Spa, Security). Turn it off in Settings → Wall display.
 - **Calm look** (off / when idle / always) mutes colour after 2 minutes untouched on the Home display; alerts stay bright. The first touch only wakes it.
 - **Return to Home display** after 1–10 minutes untouched. **Off by default.** It only changes the screen and closes any open question; it never sends a command.
-- Night dimming between set times.
+- Night mode between set times: the wall switches to the dark theme, then dims (a dimmed light theme just looked grey).
 
 ### Floor plan
-`src/config/floorplan.ts` holds the room outlines for the home map. Each room links to a Home Assistant Area by id, so lights appear in the right room automatically. The current shapes are **approximate**, traced from screenshots of the SmartThings 3D map; replace them with measurements from a scanned floor plan.
+`src/config/floorplan.ts` holds the home map. The private build is traced from the architect's first-floor plan (grounds from the satellite view and landscape plan; the pool shape is provisional). Each room links to a Home Assistant Area by id, so lights appear in the right room automatically. Cameras are placed with a position and viewing angle. Public builds use a made-up demo layout.
+
+### Scenes
+| Scene | Does exactly this |
+|---|---|
+| Arriving Home | Outside lights and the kitchen on |
+| Leaving Home | Indoor lights off, outdoor lights on |
+| Evening | Living room, kitchen and the front of the house on |
+| Movie Night | Media room, living room and kitchen lights off |
+| Goodnight | All lights off except the front porch. Fans and outside lights unchanged |
+| **Lights Off** | Every light and the Upstairs Fan off. The Master Bedroom fan and the exterior lights are unchanged |
+| **Whole Home Off** | Every light, the Upstairs Fan and the exterior (Gemstone) lights off. The Master Bedroom fan is unchanged |
+
+More docs:
+- [Design system](../docs/08-design-system.md)
+- [Integration readiness](../docs/07-integration-readiness.md)
+- [Refinement audit](../docs/06-refinement-audit.md)
+- [Roadmap](../docs/09-roadmap.md)
 
 ## Accessibility
 - Every control is reachable by keyboard: Radix primitives for switches, sliders and dialogs, native radios for segmented controls, and a keyboard slider on the dial.

@@ -38,7 +38,7 @@ export function Toggle({
         disabled={disabled || pending}
         aria-label={label}
         className={cx(
-          'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-all duration-[var(--dur)]',
+          'hit-44 relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-all duration-[var(--dur)]',
           'disabled:cursor-not-allowed disabled:opacity-40',
           checked ? 'border-accent-ink bg-accent shadow-[var(--accent-glow)]' : 'border-[var(--switch-off-border)] bg-[var(--switch-off)]',
         )}
@@ -162,7 +162,7 @@ export function Stepper({
   const btn = cx(
     'grid shrink-0 place-items-center rounded-full border border-control bg-surface-2 text-fg-2 transition-colors',
     'hover:border-accent hover:text-accent-ink disabled:opacity-30',
-    size === 'lg' ? 'size-11' : 'size-9',
+    size === 'lg' ? 'size-12' : 'size-11',
   );
   return (
     <div className="flex items-center gap-4" role="group" aria-label={label}>

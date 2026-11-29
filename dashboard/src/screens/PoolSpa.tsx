@@ -71,6 +71,7 @@ export function PoolSpa({ s }: { s: HomeSnapshot }) {
       <PoolGlance s={s} />
 
       <SpaModeBar s={s} />
+      <Note>Equipment names, pump speeds and heater details are samples until the pool controller is connected.</Note>
 
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
         {pool.bodies.map((b) => (

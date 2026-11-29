@@ -58,14 +58,14 @@ export class SampleDataSource implements DataSource, PrototypeControls {
       throw new CommandError('Connection lost before the command was acknowledged.', 'connection');
     }
     if (this.failAll) {
-      throw new CommandError(`${systemName(cmd)} didn't acknowledge within 10 s (simulated failure).`);
+      throw new CommandError(`${systemName(cmd)} didn't respond. Please try again. (Practice failure from Settings.)`);
     }
     // One realistic flaky device (prototype demo): the Screen Porch switch
     // fails every other attempt.
     if (cmd.type === 'light.set' && cmd.lightId === 'l-screen-porch') {
       this.flakyAttempts += 1;
       if (this.flakyAttempts % 2 === 1) {
-        throw new CommandError("Screen Porch didn't acknowledge. It may be out of range of the hub; try again.");
+        throw new CommandError("The Screen Porch light didn't respond. It may be too far from the hub. Please try again.");
       }
     }
 
@@ -273,6 +273,15 @@ function apply(d: HomeSnapshot, cmd: Command): string | undefined {
       const scene = d.scenes.find((x) => x.id === cmd.sceneId)!;
       const skipped: string[] = [];
       for (const [id, t] of Object.entries(scene.targets)) {
+        // "exterior" = the Gemstone lights as a whole.
+        if (id === 'exterior') {
+          if (d.exterior && online(d.exterior.deviceId)) {
+            d.exterior.on = t.on;
+            d.exterior.lastChanged = now;
+            touch(d.exterior.deviceId);
+          } else if (d.exterior) skipped.push(d.exterior.name);
+          continue;
+        }
         const fan = d.fans.find((x) => x.id === id);
         if (fan) {
           if (!online(fan.deviceId)) skipped.push(fan.name);

@@ -127,7 +127,7 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
       dev('d-thermostat-west', 'West Wing Thermostat', 'westwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B', 'Cloud', 'online', ago(0.6 * MIN), 600),
       dev('d-thermostat', 'East Wing Thermostat', 'eastwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B · fw 4.31', 'Cloud', 'online', ago(0.5 * MIN), 600),
       // Exterior lighting
-      dev('d-gemstone', 'Gemstone Lights Hub2', 'outside', 'light', 'gemstone', 'Gemstone Lights', 'Hub2', 'Wi-Fi', 'online', ago(0.3 * MIN), 600),
+      dev('d-gemstone', 'Gemstone Lights Hub2', 'outside', 'light', 'gemstone', 'Gemstone Lights', __PUBLIC__ ? 'Hub2' : 'Hub2 · firmware 1.1.5 · driver 1.2.1 · Wi-Fi 3.3.9', 'Wi-Fi', 'online', ago(0.3 * MIN), 600),
       // Pool
       dev('d-omnilogic', 'OmniLogic Controller', 'backyard', 'pool', 'omnilogic', 'Hayward', 'OmniLogic (model to confirm)', 'Ethernet', 'online', ago(0.1 * MIN), 120),
       dev('d-filter-pump', 'Filter Pump', 'backyard', 'pool', 'omnilogic', 'Hayward', 'TriStar VS (sample)', 'Ethernet', 'online', ago(0.1 * MIN), 120),
@@ -206,15 +206,22 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
         id: 'scene-goodnight',
         name: 'Goodnight',
         icon: 'night',
-        description: 'Everything off except the front porch',
+        description: 'All lights off except the front porch. Fans and outside lights stay as they are.',
         targets: { ...allLights(false), 'l-front-porch': { on: true } },
       },
       {
         id: 'scene-all-off',
-        name: 'All Off',
+        name: 'Lights Off',
         icon: 'off',
-        description: 'Every light and the Upstairs Fan off (the Master Bedroom fan stays as it is)',
+        description: 'Every light and the Upstairs Fan off. The Master Bedroom fan and outside lights stay as they are.',
         targets: { ...allLights(false), 'f-upstairs': { on: false } },
+      },
+      {
+        id: 'scene-whole-off',
+        name: 'Whole Home Off',
+        icon: 'homeoff',
+        description: 'Every light, the Upstairs Fan and the outside lights off. The Master Bedroom fan stays as it is.',
+        targets: { ...allLights(false), 'f-upstairs': { on: false }, exterior: { on: false } },
       },
     ],
 

@@ -130,6 +130,7 @@ function Hero({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
         </div>
         <LightStrip className="mt-5 h-4" colors={zoneColors.length ? zoneColors : [ext.color]} effect={ext.effect} speed={ext.speed} on={ext.on} brightness={ext.brightness} />
       </div>
+      <p className="mt-3 text-micro text-muted">Changes can take a second or two to reach the lights.</p>
     </Section>
   );
 }
@@ -223,6 +224,7 @@ function EffectCard({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
           );
         })}
       </div>
+      <p className="mt-3 text-micro text-muted">A sample of 6. Your Hub2 has 29 built-in effects; the full list will come from the hub.</p>
       <div className="mt-5">
         <p className="mb-1 text-label text-muted">Animation speed{ext.effect === 'solid' && ' · not used by Solid'}</p>
         <RangeSlider
@@ -349,7 +351,7 @@ function Library({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
   ];
   return (
     <div id="ext-library" className="scroll-mt-28">
-      <Section title="Designs" subtitle={`${ext.designs.length} saved · tap to play`} icon={SwatchBook}>
+      <Section title="Designs" subtitle="Sample designs · tap to play" icon={SwatchBook}>
         <div className="flex flex-col gap-3">
           <label className="relative block">
             <span className="sr-only">Search designs</span>
@@ -393,6 +395,7 @@ function Library({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
               shown.map((d) => <DesignTile key={d.id} s={s} ext={ext} design={d} />)
             )}
           </div>
+          <p className="text-micro text-muted">Your saved designs and patterns from the Hub2 will replace these samples. Favourites and Recent are kept by Zwiers Home.</p>
         </div>
       </Section>
     </div>
@@ -458,12 +461,13 @@ function timeLabel(t: string, clock: '12h' | '24h') {
 
 /** Timers ("Sunset − 30 min → 11:59 PM") and Autopilot for holidays. */
 function Schedule({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
-  const { run, disabled } = useExtState(s, ext);
   const clock = usePreferences((p) => p.clock);
-  const apPending = usePendingKey('exterior:autopilot');
   const fmtDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   return (
-    <Section title="Schedule" subtitle="Timers and holiday Autopilot" icon={CalendarClock}>
+    <Section title="Schedule" subtitle="Set in the Gemstone app" icon={CalendarClock}>
+      <p className="mb-4 rounded-[14px] bg-surface-2 px-3.5 py-3 text-label text-fg-2">
+        Timers and Autopilot are managed in the Gemstone app. They're shown here for reference: Home Assistant can't change them yet. Sample schedule shown.
+      </p>
       <p className="mb-2 text-label font-medium text-muted">Timers</p>
       {ext.timers.map((t) => (
         <TimerRow key={t.id} s={s} ext={ext} timer={t} label={`${timeLabel(t.start, clock)} → ${timeLabel(t.end, clock)}`} />
@@ -473,7 +477,7 @@ function Schedule({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
           <p className="text-lead text-fg">Autopilot</p>
           <p className="text-label text-muted">Plays holiday designs on their dates.</p>
         </div>
-        <Toggle checked={ext.autopilot.enabled} disabled={disabled} pending={!!apPending} label="Autopilot" onChange={(on) => run({ type: 'exterior.autopilot', enabled: on }, { pending: 'Saving…', success: `Autopilot ${on ? 'on' : 'off'}` })} />
+        <StatePill on={ext.autopilot.enabled} />
       </div>
       <ul className={cx('mt-3 space-y-2 transition-opacity duration-[var(--dur)]', !ext.autopilot.enabled && 'opacity-55')} aria-label="Upcoming Autopilot designs">
         {ext.autopilot.upcoming.map((u) => {
@@ -493,9 +497,7 @@ function Schedule({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
   );
 }
 
-function TimerRow({ s, ext, timer, label }: { s: HomeSnapshot; ext: Ext; timer: GemstoneTimer; label: string }) {
-  const { run, disabled } = useExtState(s, ext);
-  const pending = usePendingKey(`exterior:timer:${timer.id}`);
+function TimerRow({ ext, timer, label }: { s: HomeSnapshot; ext: Ext; timer: GemstoneTimer; label: string }) {
   const d = ext.designs.find((x) => x.id === timer.designId);
   return (
     <div className="flex items-center gap-3 rounded-[16px] border border-rule p-3">
@@ -504,7 +506,7 @@ function TimerRow({ s, ext, timer, label }: { s: HomeSnapshot; ext: Ext; timer: 
         <p className="text-label text-muted">{label} · every day</p>
         {d && <LightStrip className="mt-2 h-1.5" colors={d.colors} effect={d.effect} speed={d.speed} on={timer.enabled} brightness={100} />}
       </div>
-      <Toggle checked={timer.enabled} disabled={disabled} pending={!!pending} label={`${d?.name ?? 'Timer'} timer`} onChange={(on) => run({ type: 'exterior.timer', timerId: timer.id, enabled: on }, { pending: 'Saving…', success: `Timer ${on ? 'on' : 'off'}` })} />
+      <StatePill on={timer.enabled} />
     </div>
   );
 }
@@ -527,5 +529,15 @@ function NowPlayingBar({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
         <Toggle checked={ext.on} disabled={disabled} pending={!!pending} label="Exterior lights" onChange={(on) => run({ type: 'exterior.set', on }, { pending: on ? 'Turning on…' : 'Turning off…', success: `Exterior lights ${on ? 'on' : 'off'}` })} />
       </div>
     </div>
+  );
+}
+
+/** Read-only on/off status for settings managed in the Gemstone app. */
+function StatePill({ on }: { on: boolean }) {
+  return (
+    <span className={cx('inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-label font-medium', on ? 'bg-positive-soft text-fg' : 'bg-surface-2 text-muted')}>
+      <span aria-hidden className={cx('size-1.5 rounded-full', on ? 'bg-positive' : 'border border-muted')} />
+      {on ? 'On' : 'Off'}
+    </span>
   );
 }

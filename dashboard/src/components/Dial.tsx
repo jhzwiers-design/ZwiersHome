@@ -1,8 +1,10 @@
 /**
  * Dial — an interactive 270° temperature dial.
  *
- * Drag the handle (or anywhere on the ring) with a finger, mouse or trackpad;
- * the value follows continuously in `step` increments. Keyboard: arrows ±1 step,
+ * Drag the handle with a finger, mouse or trackpad; the value follows
+ * continuously in `step` increments. Only the handle starts a drag, so tapping
+ * the ring never jumps the temperature and a thumb scrolling the page over the
+ * dial changes nothing. Keyboard: arrows ±1 step,
  * Page Up/Down ±5, Home/End to the limits. Plus/minus buttons live outside this
  * component as an alternative.
  *
@@ -81,27 +83,22 @@ export function Dial({
     return v;
   };
 
-  const onPointerDown = (e: PointerEvent<SVGSVGElement>) => {
+  // The grab zone is the handle only: grabbing never changes the value.
+  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (disabled || e.button > 0) return;
-    const p = toLocal(e);
-    const distToHandle = Math.hypot(p.x - handle.x, p.y - handle.y);
-    const distToRing = Math.abs(Math.hypot(p.x - C, p.y - C) - R);
-    if (distToHandle > 30 && distToRing > 24) return; // centre text etc.: not a drag
     e.preventDefault();
-    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
     fracRef.current = frac;
     setDragging(true);
-    // Grabbing the handle keeps the value; tapping elsewhere on the ring moves it there.
-    if (distToHandle > 30) setFromPoint(p.x, p.y, false);
   };
 
-  const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
     const p = toLocal(e);
     setFromPoint(p.x, p.y, true);
   };
 
-  const finish = (e: PointerEvent<SVGSVGElement>) => {
+  const finish = (e: PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
     setDragging(false);
     try {
@@ -136,11 +133,7 @@ export function Dial({
       <svg
         ref={svgRef}
         viewBox="0 0 200 200"
-        className={cx('absolute inset-0 size-full touch-none', !disabled && 'cursor-grab', dragging && 'cursor-grabbing')}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finish}
-        onPointerCancel={finish}
+        className="pointer-events-none absolute inset-0 size-full"
         aria-hidden
       >
         {/* Track */}
@@ -192,8 +185,12 @@ export function Dial({
         </g>
       </svg>
 
-      {/* Keyboard + screen-reader control (visually it's the handle) */}
+      {/* The handle's grab zone, keyboard and screen-reader control in one (visually it's the handle) */}
       <div
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finish}
+        onPointerCancel={finish}
         role="slider"
         tabIndex={disabled ? -1 : 0}
         aria-label={label}
@@ -203,14 +200,20 @@ export function Dial({
         aria-valuetext={valueText}
         aria-disabled={disabled || undefined}
         onKeyDown={onKeyDown}
-        className="absolute rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={cx(
+          'absolute touch-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          !disabled && (dragging ? 'cursor-grabbing' : 'cursor-grab'),
+        )}
         style={{
           left: `${(handle.x / 200) * 100}%`,
           top: `${(handle.y / 200) * 100}%`,
-          width: '15%',
-          height: '15%',
+          // ~30 % of the dial: a forgiving grab zone (≥ 52 px at the smallest dial).
+          width: '30%',
+          height: '30%',
+          minWidth: 52,
+          minHeight: 52,
           transform: 'translate(-50%, -50%)',
-          pointerEvents: 'none',
+          transition: dragging ? 'none' : 'left 420ms var(--ease-out), top 420ms var(--ease-out)',
         }}
       />
 

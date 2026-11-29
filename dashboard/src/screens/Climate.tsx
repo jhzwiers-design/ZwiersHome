@@ -40,11 +40,32 @@ export function Climate({ s }: { s: HomeSnapshot }) {
     <Stack tone="climate">
       <PageHeader title="Climate" summary={areas.map((a) => `${a.label} ${formatTemp(a.zone.currentTemp, unit)}`).join(' · ')} />
 
-      <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2 2xl:grid-cols-3">
-        {areas.map((a) => (
-          <ClimateArea key={a.zone.id} s={s} system={a.system} zone={a.zone} label={a.label} sublabel={a.sublabel} />
+      {/* Zones grouped by the physical thermostat (and equipment) that runs them. */}
+      {s.climate
+        .filter((sys) => sys.zones.length > 0)
+        .map((sys) => (
+          <section key={sys.id} aria-label={sys.name} className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
+              <h2 className="text-[1.1875rem] leading-tight font-semibold tracking-[-0.01em] text-fg">{sys.name}</h2>
+              <p className="text-label text-muted">
+                {sys.zones.length > 1 ? `${sys.zones.length} zones on one system` : 'One zone'}
+                {sys.stage && sys.stage !== 'Idle' ? ` · ${sys.stage}` : ''}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
+              {sys.zones.map((zone, i) => (
+                <ClimateArea
+                  key={zone.id}
+                  s={s}
+                  system={sys}
+                  zone={zone}
+                  label={zone.name}
+                  sublabel={sys.zones.length > 1 ? `Zone ${i + 1} of ${sys.zones.length} · shares equipment` : 'Its own thermostat'}
+                />
+              ))}
+            </div>
+          </section>
         ))}
-      </div>
 
       <SystemDetails s={s} system={main} />
     </Stack>
@@ -110,6 +131,11 @@ function ClimateArea({ s, system, zone, label, sublabel }: { s: HomeSnapshot; sy
 
       <div className="py-2">
         <ThermostatControl zone={zone} name={label} />
+        {zone.mode === 'auto' && (
+          <p className="mt-2 text-center text-label text-muted">
+            Auto keeps it between {formatTemp(zone.heatSetpoint, unit)} and {formatTemp(zone.coolSetpoint, unit)}: heats below, cools above.
+          </p>
+        )}
       </div>
 
       <div className="mt-2 flex flex-col items-center gap-2 border-t border-rule pt-4">
@@ -202,7 +228,7 @@ function SystemDetails({ s, system }: { s: HomeSnapshot; system: ClimateSystem }
   return (
     <Section
       title="Equipment details"
-      subtitle={`${system.name} · furnace and air handler`}
+      subtitle={`${system.name} · sample readings until connected`}
       icon={Activity}
       meta={
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-body text-fg-2 hover:bg-surface-2">

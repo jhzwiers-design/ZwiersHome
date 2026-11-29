@@ -98,13 +98,13 @@ const inRange = (v: number, min: number, max: number) => Number.isFinite(v) && v
  */
 export function validateCommand(cmd: Command, s: HomeSnapshot, config: HomeConfig): void {
   if (s.connection.status !== 'connected') {
-    throw new CommandError('Not connected. The command was not sent.', 'connection');
+    throw new CommandError('Zwiers Home is reconnecting. Try again in a moment.', 'connection');
   }
   const deviceAvailable = (deviceId: string, label: string) => {
     const d = s.devices.find((x) => x.id === deviceId);
     if (!d) throw new CommandError(`${label} is not a known device.`, 'validation');
     if (d.availability !== 'online') {
-      throw new CommandError(`${d.name} is ${d.availability}. The command was not sent.`, 'validation');
+      throw new CommandError(d.availability === 'offline' ? `${d.name} is offline, so nothing was changed. Check that it has power.` : `${d.name} isn't reporting right now, so nothing was changed.`, 'validation');
     }
   };
 

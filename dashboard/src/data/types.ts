@@ -93,7 +93,7 @@ export interface Fan {
   speed: FanSpeed | null;
   /** Speeds the control supports; empty = on/off only. */
   speeds: FanSpeed[];
-  /** "All Off" also turns this fan off (the Master Bedroom fan is left alone). */
+  /** "Lights Off" / "Whole Home Off" also turn this fan off (the Master Bedroom fan is left alone). */
   inAllOff: boolean;
   lastChanged: number;
 }
@@ -163,7 +163,7 @@ export interface ExteriorLighting {
   lastChanged: number;
 }
 
-export type SceneIcon = 'arrive' | 'leave' | 'evening' | 'movie' | 'night' | 'off';
+export type SceneIcon = 'arrive' | 'leave' | 'evening' | 'movie' | 'night' | 'off' | 'homeoff';
 
 export interface Scene {
   id: string;

@@ -179,7 +179,8 @@ export function Wall({ s }: { s: HomeSnapshot }) {
               <span className="num">{lights.on}</span> <span className="font-normal text-muted">of {lights.total} on</span>
             </span>
             <span className="mt-1 truncate text-muted" style={{ fontSize: 'clamp(0.8rem, 1.7vmin, 1rem)' }}>
-              {litRooms.length ? litRooms.map((r) => r.area.name).join(', ') : 'Everything is off'}
+              {s.exterior ? `Outside: ${s.exterior.on ? (s.exterior.designs.find((d) => d.id === s.exterior!.activeDesignId)?.name ?? 'on') : 'off'} · ` : ''}
+              {litRooms.length ? litRooms.map((r) => r.area.name).join(', ') : 'Inside all off'}
             </span>
           </a>
           <a href="#/security" data-tone="security" className="wall-surface lift flex min-h-0 flex-col overflow-hidden rounded-[22px] p-[2.2vmin]">

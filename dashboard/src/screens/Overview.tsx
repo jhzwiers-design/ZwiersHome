@@ -211,8 +211,8 @@ function LightingSummary({ s }: { s: HomeSnapshot }) {
           ))}
         </div>
         {scenes.every((sc) => sc.id !== 'scene-all-off') && (
-          <Button size="sm" variant="quiet" className="mt-2" pending={!!allPending} disabled={disabled || (sum.on === 0 && !s.fans.some((f) => f.inAllOff && f.on))} onClick={() => run({ type: 'lights.allOff' }, { pending: 'Turning all off…', success: 'All lights and the Upstairs Fan off' })}>
-            All off
+          <Button size="sm" variant="quiet" className="mt-2" pending={!!allPending} disabled={disabled || (sum.on === 0 && !s.fans.some((f) => f.inAllOff && f.on))} onClick={() => run({ type: 'lights.allOff' }, { pending: 'Turning lights off…', success: 'Lights and the Upstairs Fan off' })}>
+            Lights off
           </Button>
         )}
       </div>
@@ -233,7 +233,7 @@ function SecuritySummary({ s }: { s: HomeSnapshot }) {
   const today = events.filter((e) => now - e.at < 86_400_000).length;
 
   return (
-    <Section tone="security" title="Security" subtitle={`${cam.name} ${online ? 'online' : 'not responding'}`} icon={ShieldCheck} meta={<TileLink href="#/security" label="Open security" />}>
+    <Section tone="security" title="Security" subtitle={(() => { const all = s.security.cameras; const up = all.filter((c) => s.devices.find((d) => d.id === c.deviceId)?.availability === 'online').length; return up === all.length ? `All ${all.length} cameras online` : `${up} of ${all.length} cameras online`; })()} icon={ShieldCheck} meta={<TileLink href="#/security" label="Open security" />}>
       <div className="flex flex-col gap-2">
         {[
           { k: 'Doorbell', e: lastDing, icon: BellRing },

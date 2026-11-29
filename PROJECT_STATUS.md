@@ -3,7 +3,9 @@
 _Running log of completed work, open tasks, and known limitations. Updated each working session._
 
 ## Current phase
-**Milestone 1 (design system + interactive prototype): master redesign done (Apple-style identity, motion system, two thermostats with a draggable dial, iPad wall display). Awaiting your review and a test on the real iPad.**
+**Pre-integration refinement milestone done (28 Nov 2026).** Waiting for the Home Assistant Green + ZWA-2 (14 Dec). Audit, readiness plan and roadmap: [docs/06](docs/06-refinement-audit.md) · [docs/07](docs/07-integration-readiness.md) · [docs/08 design system](docs/08-design-system.md) · [docs/09 roadmap](docs/09-roadmap.md).
+
+Previously: **Milestone 1 (design system + interactive prototype): master redesign done (Apple-style identity, motion system, two thermostats with a draggable dial, iPad wall display). Awaiting your review and a test on the real iPad.**
 - Wall display set-up: [docs/04-wall-display.md](docs/04-wall-display.md)
 - Run the prototype: see [dashboard/README.md](dashboard/README.md) (`cd dashboard && npm run dev`, then open http://localhost:5173).
 - Discovery report: [docs/01-discovery-report.md](docs/01-discovery-report.md) (revision 2.1)
@@ -17,6 +19,17 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
 | 2026-11-25 | Stack: React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4 (token-driven), Radix primitives, Zustand, Zod, Lucide icons, Inter (bundled locally, no external font service). |
 
 ## Completed
+- 2026-11-28: **Pre-integration refinement.**
+  - **Audit:** 54 automated runs (9 screens × 3 sizes × 2 themes) plus a manual review → [docs/06](docs/06-refinement-audit.md).
+  - **Thermostat dial:** handle-only drag (no jumps from tapping the ring, no accidental changes while scrolling). Verified: drag 68→76°, rapid presses settle once.
+  - **Scenes:** **Lights Off** / **Whole Home Off** / Goodnight separated, each with an exact description.
+  - **Climate:** zones grouped by physical thermostat ("2 zones on one system · Heat pump"); Auto explained in plain words.
+  - **Gemstone:** aligned with the community integration v1.8.2 (29 effects, zones, designs). Timers and Autopilot are read-only ("set in the Gemstone app"); sample content is labelled; Hub2 firmware recorded (private build).
+  - **Messages and status:** plain-language failure and offline messages; the Security card counts all cameras; the wall lights tile includes the outside lights; Pool & Spa sample-equipment note.
+  - **Touch targets:** 44 px for switches (extended), map toggles and steppers; a stronger phone tab-bar indicator.
+  - **Performance:** pages are lazy-loaded (first download 543 → 437 kB).
+  - **Privacy scan:** the public build has no names, floor plan, photos, models, firmware or address, and no credentials in source.
+  - **Docs:** integration readiness and capability matrix, design-system doc, roadmap.
 - 2026-11-28: **Wing names corrected.** The two-zone heat-pump system (downstairs + upstairs) on the garage side is the **West Wing**; the single-zone downstairs system is the **East Wing**. The earlier names were swapped.
 - 2026-11-28: **Exterior lighting (Gemstone Lights Hub2)** inside Lighting: Interior / Exterior switch; power, colour, brightness, effects, speed, zones and saved designs on sample data. Real zones/designs and the Home Assistant integration are still to confirm.
 - 2026-11-26: **Home map redrawn from the architect's first-floor plan** (real proportions, labelled office, foyer, dining, baths, etc.; the Upstairs as a separate dashed tile). Public builds still show the demo layout.
@@ -143,6 +156,8 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
 **M2: data-source layer + Home Assistant connection (code only).** Build `HomeAssistantSource` behind the existing interface: login flow, token storage per §3.1a, registry discovery by areas/labels, live state, command mapping, reconnects. It can be developed and unit-tested without a running Home Assistant. A real connection waits for M3, the optional Home Assistant trial on this Mac, **which needs your approval to install**.
 
 ## Waiting on you
+- [ ] **Climate naming conflict:** the refinement brief says West Wing = downstairs only and East Wing = downstairs + upstairs, but your later correction (28 Nov) says the two-zone, garage-side system is the West Wing. The app follows the correction. Please confirm.
+- [ ] Repository history (the GitHub repo is private) still contains family names in old sample data and the "made by john" floor plan from one push. Remove it with a history rewrite? Needs your go-ahead.
 - [ ] **Design review of the master redesign** (red-for-controls identity, motion, two-thermostat Climate, Home display).
 - [x] West Wing thermostat: **same model as the East Wing** (Carrier).
 - [ ] **Wall iPad:** try the Home display on the real 11" iPad Air, then decide on *Return to Home display* (off by default).

@@ -5,13 +5,13 @@
  * Tapping it: pending spinner → a green tick for a moment on success, or an
  * error toast on failure. Scenes change sample lights only for now.
  */
-import { Check, DoorClosed, Film, House, Moon, Power, Sunset, type LucideIcon } from 'lucide-react';
+import { Check, DoorClosed, Film, House, LightbulbOff, Moon, PowerOff, Sunset, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { cx, Spinner } from '@/components/primitives';
 import type { Scene, SceneIcon } from '@/data/types';
 import { useHome, usePendingKey } from '@/store/home';
 
-const ICONS: Record<SceneIcon, LucideIcon> = { arrive: House, leave: DoorClosed, evening: Sunset, movie: Film, night: Moon, off: Power };
+const ICONS: Record<SceneIcon, LucideIcon> = { arrive: House, leave: DoorClosed, evening: Sunset, movie: Film, night: Moon, off: LightbulbOff, homeoff: PowerOff };
 
 export function SceneButton({
   scene,
