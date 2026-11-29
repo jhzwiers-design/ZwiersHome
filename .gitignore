@@ -20,3 +20,6 @@ process/
 
 # Real photos of the home: private, local only (never GitHub or the public site)
 dashboard/src/assets/private/
+
+# Owner's own design files: on this computer only (never GitHub)
+made by john/
