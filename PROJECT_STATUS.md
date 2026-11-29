@@ -17,6 +17,7 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
 | 2026-11-25 | Stack: React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4 (token-driven), Radix primitives, Zustand, Zod, Lucide icons, Inter (bundled locally, no external font service). |
 
 ## Completed
+- 2026-11-28: **Wing names corrected.** The two-zone heat-pump system (downstairs + upstairs) on the garage side is the **West Wing**; the single-zone downstairs system is the **East Wing**. The earlier names were swapped.
 - 2026-11-28: **Exterior lighting (Gemstone Lights Hub2)** inside Lighting: Interior / Exterior switch; power, colour, brightness, effects, speed, zones and saved designs on sample data. Real zones/designs and the Home Assistant integration are still to confirm.
 - 2026-11-26: **Home map redrawn from the architect's first-floor plan** (real proportions, labelled office, foyer, dining, baths, etc.; the Upstairs as a separate dashed tile). Public builds still show the demo layout.
 - 2026-11-27: **Front Outdoor Light removed.** You confirmed it doesn't exist (a stale SmartThings entry), so the home has 12 lights.
@@ -45,7 +46,7 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
     - Pressed states throughout
     - All of it off under reduce motion
   - **Climate:**
-    - Two thermostat areas: West Wing (downstairs only) and East Wing (upstairs and downstairs, connected), both the same Carrier model, one thermostat each.
+    - Two thermostat areas: East Wing (downstairs only) and West Wing (upstairs and downstairs, connected), both the same Carrier model, one thermostat each.
     - A new draggable dial: touch, mouse, trackpad and keyboard; 1 °F steps; no jump on grab; safe ends.
     - The dial goes Adjusting → Sending → Set ✓ / failed, and keeps the last-known value when offline. Unit tests cover the dial maths.
   - **Overview:** a greeting with time and outside temperature; tiles for both thermostats, pool and spa; a lighting summary with scenes; security; and "Needs attention".
@@ -143,7 +144,7 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
 
 ## Waiting on you
 - [ ] **Design review of the master redesign** (red-for-controls identity, motion, two-thermostat Climate, Home display).
-- [x] East Wing thermostat: **same model as the West Wing** (Carrier).
+- [x] West Wing thermostat: **same model as the East Wing** (Carrier).
 - [ ] **Wall iPad:** try the Home display on the real 11" iPad Air, then decide on *Return to Home display* (off by default).
 - [x] Monogram: **Gable**
 - [x] Wall iPad: **iPad Air 11", iPadOS 26.6**
@@ -171,7 +172,7 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
 - The camera shows a labelled placeholder; no video until the Ring integration is connected.
 - Pool **schedules are read-only** and the light-show list is fixed sample content.
 - The production Content-Security-Policy is applied only to builds (Vite's dev server needs inline scripts). The Home Assistant address will be added to it in M2.
-- Climate shows two thermostats (West Wing, East Wing), both the same Carrier model. The East Wing's equipment readings (filter, airflow, blower) are left empty until known. Extra zones appear automatically if a system reports them.
+- Climate shows two thermostats (East Wing, West Wing), both the same Carrier model. The West Wing's equipment readings (filter, airflow, blower) are left empty until known. Extra zones appear automatically if a system reports them.
 - Not yet tested on a physical iPad or phone; tested only by browser emulation of their screen sizes. Use `npm run dev:lan` (or `npm run home`) to try it on your own devices.
 - The Home display's no-scroll layout was measured at 1180×820, 1180×740 and 820×1180. Very small windows (under ~600 px tall) may clip the smallest text.
 - The *Return to Home display* timer has been reviewed in code but not timed in a browser.

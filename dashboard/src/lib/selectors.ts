@@ -138,7 +138,7 @@ export function statusSentence(s: HomeSnapshot): { tone: 'ok' | 'attention'; tex
 export interface ClimateArea {
   system: HomeSnapshot['climate'][number];
   zone: HomeSnapshot['climate'][number]['zones'][number];
-  /** Plain-language area name, e.g. "West Wing" or "East Wing". */
+  /** Plain-language area name, e.g. "East Wing" or "West Wing". */
   label: string;
   /** Which thermostat controls it, e.g. "Main thermostat". */
   sublabel: string;
@@ -149,7 +149,7 @@ export interface ClimateArea {
  * a thermostat reports are shown inside its area, never invented here.
  */
 export function climateAreas(s: HomeSnapshot): ClimateArea[] {
-  // Every zone is its own area (the East Wing system has two: downstairs and upstairs).
+  // Every zone is its own area (the West Wing system has two: downstairs and upstairs).
   return s.climate.flatMap((sys) =>
     sys.zones.map((zone) => ({ system: sys, zone, label: zone.name, sublabel: sys.name === zone.name ? 'Thermostat' : sys.name })),
   );

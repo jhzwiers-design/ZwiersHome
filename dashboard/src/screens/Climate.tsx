@@ -1,7 +1,7 @@
 /**
  * Climate — the home's two thermostat areas, side by side:
- *   • West Wing      (downstairs only)
- *   • East Wing      (upstairs and downstairs, one connected space)
+ *   • East Wing      (downstairs only)
+ *   • West Wing      (upstairs and downstairs, one connected space)
  * Each area has its own interactive dial, mode and status. Fan and comfort
  * settings sit behind "More settings" so everyday use stays simple.
  * Any additional zones a thermostat reports are listed under its area.
@@ -227,7 +227,7 @@ function SystemDetails({ s, system }: { s: HomeSnapshot; system: ClimateSystem }
           />
           <div className="mt-4 space-y-2">
             <Note>Both thermostats are the same Carrier model and connect through Carrier’s cloud. Changes can take a few seconds to reach them.</Note>
-            <Note>The West Wing thermostat covers the downstairs only. The East Wing thermostat covers its connected upstairs and downstairs.</Note>
+            <Note>The East Wing thermostat covers the downstairs only. The West Wing thermostat (garage side) covers its connected upstairs and downstairs.</Note>
           </div>
         </div>
       ) : (

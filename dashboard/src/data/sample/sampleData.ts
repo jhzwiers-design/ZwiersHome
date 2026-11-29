@@ -35,8 +35,8 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
       // Exterior door off the garage.
       { id: 'mandoor', name: 'Man Door' },
       { id: 'frontyard', name: 'Front Yard' },
-      { id: 'westwing', name: 'West Wing (downstairs)' },
-      { id: 'eastwing', name: 'East Wing (upstairs + downstairs)' },
+      { id: 'eastwing', name: 'East Wing (downstairs)' },
+      { id: 'westwing', name: 'West Wing (upstairs + downstairs)' },
       { id: 'garage', name: 'Garage' },
       { id: 'backyard', name: 'Pool & Patio' },
     ],
@@ -122,10 +122,10 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
       dev('d-bedroom4', __PUBLIC__ ? 'Bedroom 4 Light' : 'Tim’s Room Light', 'bedroom4', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(7 * MIN), 900),
       dev('d-front-porch', 'Front Porch Light', 'porch', 'light', 'smartthings', 'To confirm', 'Dimmer switch', 'Unknown', 'online', ago(2 * MIN), 900),
       // Climate
-      // Two thermostats of the same Carrier model: West Wing (main, downstairs only) and East Wing
+      // Two thermostats of the same Carrier model: East Wing (main, downstairs only) and West Wing
       // (one connected space over two floors).
-      dev('d-thermostat-east', 'East Wing Thermostat', 'eastwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B', 'Cloud', 'online', ago(0.6 * MIN), 600),
-      dev('d-thermostat', 'West Wing Thermostat', 'westwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B · fw 4.31', 'Cloud', 'online', ago(0.5 * MIN), 600),
+      dev('d-thermostat-west', 'West Wing Thermostat', 'westwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B', 'Cloud', 'online', ago(0.6 * MIN), 600),
+      dev('d-thermostat', 'East Wing Thermostat', 'eastwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B · fw 4.31', 'Cloud', 'online', ago(0.5 * MIN), 600),
       // Exterior lighting
       dev('d-gemstone', 'Gemstone Lights Hub2', 'outside', 'light', 'gemstone', 'Gemstone Lights', 'Hub2', 'Wi-Fi', 'online', ago(0.3 * MIN), 600),
       // Pool
@@ -219,14 +219,14 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
     ],
 
     // Matches the Carrier app (26 Nov 2026): three zones, all in Auto with a "Keep" range.
-    //   ZONE 1      → West Wing (downstairs only), its own thermostat
-    //   Lower level → East Wing downstairs  } one East Wing system,
-    //   Upper level → East Wing upstairs    } heat pump
+    //   ZONE 1      → East Wing (downstairs only), its own thermostat
+    //   Lower level → West Wing downstairs  } one West Wing system,
+    //   Upper level → West Wing upstairs    } heat pump
     climate: [
       {
         id: 'hvac-main',
         deviceId: 'd-thermostat',
-        name: 'West Wing Thermostat',
+        name: 'East Wing Thermostat',
         outdoorTemp: 54,
         filterLifePct: 62,
         airflowCfm: 820,
@@ -237,7 +237,7 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
         zones: [
           {
             id: 'zone-main',
-            name: 'West Wing',
+            name: 'East Wing',
             currentTemp: 69,
             humidity: 41,
             mode: 'auto',
@@ -253,11 +253,11 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
         ],
       },
       {
-        // Same thermostat model as the West Wing. Its own equipment readings
+        // Same thermostat model as the East Wing. Its own equipment readings
         // (filter, airflow, blower) aren't known yet, so they stay empty.
-        id: 'hvac-east',
-        deviceId: 'd-thermostat-east',
-        name: 'East Wing Thermostat',
+        id: 'hvac-west',
+        deviceId: 'd-thermostat-west',
+        name: 'West Wing Thermostat',
         outdoorTemp: 54,
         filterLifePct: null,
         airflowCfm: null,
@@ -267,8 +267,8 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
         energyTodayKwh: null,
         zones: [
           {
-            id: 'zone-east-lower',
-            name: 'East Wing downstairs',
+            id: 'zone-west-lower',
+            name: 'West Wing downstairs',
             currentTemp: 70,
             humidity: 40,
             mode: 'auto',
@@ -282,8 +282,8 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
             lastUpdated: ago(0.6 * MIN),
           },
           {
-            id: 'zone-east-upper',
-            name: 'East Wing upstairs',
+            id: 'zone-west-upper',
+            name: 'West Wing upstairs',
             currentTemp: 67,
             humidity: 39,
             mode: 'auto',
