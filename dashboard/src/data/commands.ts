@@ -5,7 +5,7 @@
  * data source receives them, so the same safety checks will apply when the
  * Home Assistant data source replaces sample data.
  */
-import type { ClimatePreset, FanMode, FanSpeed, HomeSnapshot, HvacMode, BodyId } from './types';
+import type { ClimatePreset, FanMode, FanSpeed, GemstoneEffect, HomeSnapshot, HvacMode, BodyId } from './types';
 import type { HomeConfig } from '@/config/schema';
 
 export type Command =
@@ -13,6 +13,9 @@ export type Command =
   | { type: 'lights.setArea'; areaId: string; on: boolean }
   | { type: 'lights.allOff' }
   | { type: 'fan.set'; fanId: string; on?: boolean; speed?: FanSpeed }
+  | { type: 'exterior.set'; on?: boolean; color?: string; brightness?: number; effect?: GemstoneEffect; speed?: number }
+  | { type: 'exterior.zone'; zoneId: string; on?: boolean; color?: string; brightness?: number }
+  | { type: 'exterior.design'; designId: string }
   | { type: 'scene.activate'; sceneId: string }
   | { type: 'climate.setMode'; zoneId: string; mode: HvacMode }
   | { type: 'climate.setSetpoints'; zoneId: string; heat?: number; cool?: number }
@@ -48,6 +51,12 @@ export function commandTarget(cmd: Command): string {
       return 'lights:all';
     case 'fan.set':
       return `fan:${cmd.fanId}`;
+    case 'exterior.set':
+      return cmd.on !== undefined ? 'exterior:power' : cmd.color !== undefined ? 'exterior:color' : cmd.effect !== undefined ? 'exterior:effect' : cmd.speed !== undefined ? 'exterior:speed' : 'exterior:brightness';
+    case 'exterior.zone':
+      return `exterior:zone:${cmd.zoneId}`;
+    case 'exterior.design':
+      return `exterior:design:${cmd.designId}`;
     case 'scene.activate':
       return `scene:${cmd.sceneId}`;
     case 'climate.setMode':
@@ -115,6 +124,22 @@ export function validateCommand(cmd: Command, s: HomeSnapshot, config: HomeConfi
       if (cmd.speed !== undefined && !f.speeds.includes(cmd.speed)) {
         throw new CommandError(`${f.name} doesn't support that speed.`, 'validation');
       }
+      return;
+    }
+    case 'exterior.set':
+    case 'exterior.zone':
+    case 'exterior.design': {
+      const ext = s.exterior;
+      if (!ext) throw new CommandError('No exterior lighting system.', 'validation');
+      deviceAvailable(ext.deviceId, ext.name);
+      const hex = (c?: string) => c === undefined || /^#[0-9a-f]{6}$/i.test(c);
+      if (cmd.type === 'exterior.set' || cmd.type === 'exterior.zone') {
+        if (!hex(cmd.color)) throw new CommandError('Colour must be a hex value like #ffaa00.', 'validation');
+        if (cmd.brightness !== undefined && !inRange(cmd.brightness, 1, 100)) throw new CommandError('Brightness must be 1–100 %.', 'validation');
+      }
+      if (cmd.type === 'exterior.set' && cmd.speed !== undefined && !inRange(cmd.speed, 1, 100)) throw new CommandError('Speed must be 1–100.', 'validation');
+      if (cmd.type === 'exterior.zone' && !ext.zones.some((z) => z.id === cmd.zoneId)) throw new CommandError('Unknown zone.', 'validation');
+      if (cmd.type === 'exterior.design' && !ext.designs.some((d) => d.id === cmd.designId)) throw new CommandError('Unknown design.', 'validation');
       return;
     }
     case 'lights.setArea':

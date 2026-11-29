@@ -80,6 +80,16 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
         lastUpdated: ago(0.3 * MIN),
       },
       {
+        id: 'gemstone',
+        name: 'Gemstone Lights',
+        provider: 'Integration to confirm (local API / community)',
+        support: 'community',
+        transport: 'local',
+        status: 'connected',
+        detail: 'Hub2 · sample data',
+        lastUpdated: ago(0.3 * MIN),
+      },
+      {
         id: 'dolphin',
         name: 'Maytronics Dolphin',
         provider: 'dolphin-robot (community)',
@@ -116,6 +126,8 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
       // (one connected space over two floors).
       dev('d-thermostat-east', 'East Wing Thermostat', 'eastwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B', 'Cloud', 'online', ago(0.6 * MIN), 600),
       dev('d-thermostat', 'West Wing Thermostat', 'westwing', 'climate', 'carrier', 'Carrier', __PUBLIC__ ? 'Infinity Touch' : 'SYSTXCCITC01-B · fw 4.31', 'Cloud', 'online', ago(0.5 * MIN), 600),
+      // Exterior lighting
+      dev('d-gemstone', 'Gemstone Lights Hub2', 'outside', 'light', 'gemstone', 'Gemstone Lights', 'Hub2', 'Wi-Fi', 'online', ago(0.3 * MIN), 600),
       // Pool
       dev('d-omnilogic', 'OmniLogic Controller', 'backyard', 'pool', 'omnilogic', 'Hayward', 'OmniLogic (model to confirm)', 'Ethernet', 'online', ago(0.1 * MIN), 120),
       dev('d-filter-pump', 'Filter Pump', 'backyard', 'pool', 'omnilogic', 'Hayward', 'TriStar VS (sample)', 'Ethernet', 'online', ago(0.1 * MIN), 120),
@@ -287,6 +299,33 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
         ],
       },
     ],
+
+    // Gemstone Lights Hub2: permanent exterior lights. Zones and saved designs are
+    // samples until they're read from the real hub.
+    exterior: {
+      deviceId: 'd-gemstone',
+      name: 'Gemstone Lights',
+      on: true,
+      color: '#ffb46b',
+      brightness: 70,
+      effect: 'solid',
+      speed: 40,
+      zones: [
+        { id: 'gz-front', name: 'Front roofline', on: true, color: '#ffb46b', brightness: 70 },
+        { id: 'gz-garage', name: 'Garage', on: true, color: '#ffb46b', brightness: 70 },
+        { id: 'gz-back', name: 'Back of house', on: false, color: '#ffb46b', brightness: 70 },
+      ],
+      designs: [
+        { id: 'gd-warm', name: 'Warm White', colors: ['#ffb46b'], effect: 'solid', speed: 40 },
+        { id: 'gd-christmas', name: 'Christmas', colors: ['#e02424', '#1f9d55', '#ffffff'], effect: 'chase', speed: 35 },
+        { id: 'gd-july', name: 'Fourth of July', colors: ['#e02424', '#ffffff', '#2563eb'], effect: 'wave', speed: 50 },
+        { id: 'gd-halloween', name: 'Halloween', colors: ['#ff7a00', '#8b5cf6'], effect: 'twinkle', speed: 45 },
+        { id: 'gd-valentine', name: "Valentine's", colors: ['#ff4d8d', '#e02424', '#ffffff'], effect: 'fade', speed: 25 },
+        { id: 'gd-party', name: 'Party', colors: ['#ff3b30', '#ffcc00', '#34c759', '#0a84ff', '#bf5af2'], effect: 'rainbow', speed: 70 },
+      ],
+      activeDesignId: 'gd-warm',
+      lastChanged: ago(3 * HOUR),
+    },
 
     pool: {
       controllerDeviceId: 'd-omnilogic',

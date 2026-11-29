@@ -188,6 +188,46 @@ function apply(d: HomeSnapshot, cmd: Command): string | undefined {
       touch(f.deviceId);
       return;
     }
+    case 'exterior.set': {
+      const x = d.exterior!;
+      if (cmd.on !== undefined) x.on = cmd.on;
+      if (cmd.color !== undefined) {
+        x.color = cmd.color;
+        x.zones.forEach((z) => (z.color = cmd.color!));
+        x.on = true;
+      }
+      if (cmd.brightness !== undefined) x.brightness = cmd.brightness;
+      if (cmd.effect !== undefined) x.effect = cmd.effect;
+      if (cmd.speed !== undefined) x.speed = cmd.speed;
+      if (cmd.on === undefined) x.activeDesignId = null;
+      x.lastChanged = now;
+      touch(x.deviceId);
+      return;
+    }
+    case 'exterior.zone': {
+      const x = d.exterior!;
+      const z = x.zones.find((q) => q.id === cmd.zoneId)!;
+      if (cmd.on !== undefined) z.on = cmd.on;
+      if (cmd.color !== undefined) z.color = cmd.color;
+      if (cmd.brightness !== undefined) z.brightness = cmd.brightness;
+      if (cmd.color !== undefined) x.activeDesignId = null;
+      x.lastChanged = now;
+      touch(x.deviceId);
+      return;
+    }
+    case 'exterior.design': {
+      const x = d.exterior!;
+      const des = x.designs.find((q) => q.id === cmd.designId)!;
+      x.on = true;
+      x.effect = des.effect;
+      x.speed = des.speed;
+      x.color = des.colors[0]!;
+      x.zones.forEach((z, i) => (z.color = des.colors[i % des.colors.length]!));
+      x.activeDesignId = des.id;
+      x.lastChanged = now;
+      touch(x.deviceId);
+      return;
+    }
     case 'lights.setArea':
     case 'lights.allOff': {
       const targets = d.lights.filter((l) => (cmd.type === 'lights.allOff' ? true : l.areaId === cmd.areaId));
@@ -376,6 +416,7 @@ function refreshTimestamps(d: HomeSnapshot) {
 }
 
 function systemName(cmd: Command): string {
+  if (cmd.type.startsWith('exterior')) return 'Gemstone';
   if (cmd.type.startsWith('light') || cmd.type.startsWith('scene') || cmd.type.startsWith('fan')) return 'SmartThings';
   if (cmd.type.startsWith('climate')) return 'Carrier';
   if (cmd.type.startsWith('pool')) return 'OmniLogic';

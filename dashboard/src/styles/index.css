@@ -287,3 +287,21 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 /* Small visual buttons keep a 44 × 44 px touch area (invisible extension). */
 .hit-44 { position: relative; }
 .hit-44::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+
+/* ── Exterior light strip previews (Gemstone) ────────────────────────────── */
+.ext-strip { background: rgb(0 0 0 / 0.25); }
+.ext-strip-fill { background: var(--strip); background-size: 200% 100%; filter: saturate(1.1); }
+.ext-strip-bulbs { background: radial-gradient(circle at center, rgb(255 255 255 / 0.55) 0 1.2px, transparent 2px) 0 50% / 10px 100% repeat-x; mix-blend-mode: soft-light; }
+.ext-solid .ext-strip-fill { background-size: 100% 100%; }
+.ext-chase .ext-strip-fill { animation: ext-chase var(--ext-dur) linear infinite; }
+.ext-rainbow .ext-strip-fill { animation: ext-chase calc(var(--ext-dur) * 1.6) linear infinite; }
+.ext-wave .ext-strip-fill { animation: ext-wave calc(var(--ext-dur) * 1.4) ease-in-out infinite alternate; }
+.ext-fade .ext-strip-fill { animation: ext-fade calc(var(--ext-dur) * 1.5) ease-in-out infinite alternate; }
+.ext-twinkle .ext-strip-bulbs { animation: ext-twinkle calc(var(--ext-dur) * 0.6) steps(2) infinite; }
+@keyframes ext-chase { from { background-position: 0% 0; } to { background-position: -200% 0; } }
+@keyframes ext-wave { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+@keyframes ext-fade { from { opacity: 1; } to { opacity: 0.35; } }
+@keyframes ext-twinkle { 0% { opacity: 0.2; background-position: 0 50%; } 100% { opacity: 1; background-position: 5px 50%; } }
+@media (prefers-reduced-motion: reduce) {
+  .ext-strip-fill, .ext-strip-bulbs { animation: none !important; }
+}

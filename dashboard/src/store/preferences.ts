@@ -28,6 +28,8 @@ export interface Preferences {
     /** Return to the Home display after this many minutes untouched (0 = never). */
     idleMinutes: number;
   };
+  /** Last Lighting section viewed (Interior = SmartThings rooms, Exterior = Gemstone). */
+  lightingSection: 'interior' | 'exterior';
   prototype: { simulateFailures: boolean };
 }
 
@@ -47,6 +49,7 @@ const defaults: Preferences = {
   hiddenModules: [],
   wallMode: false,
   wall: { dimAtNight: true, dimFrom: '22:00', dimUntil: '06:30', showControls: true, ambient: 'idle', idleMinutes: 0 },
+  lightingSection: 'interior',
   prototype: { simulateFailures: false },
 };
 

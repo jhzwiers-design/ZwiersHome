@@ -173,6 +173,12 @@ function LightingSummary({ s }: { s: HomeSnapshot }) {
         <p className="text-h2 font-semibold tracking-[-0.02em] text-fg">
           <span className="num">{sum.on}</span> <span className="font-normal text-muted">of {sum.total} lights on</span>
         </p>
+        {s.exterior && (
+          <a href="#/lighting?view=exterior" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface-2 px-3 text-label text-fg-2 hover:text-fg">
+            <span aria-hidden className="size-2 rounded-full" style={{ background: s.exterior.on ? s.exterior.color : 'var(--control)' }} />
+            Exterior: {s.exterior.on ? (s.exterior.designs.find((d) => d.id === s.exterior!.activeDesignId)?.name ?? 'Custom') : 'off'}
+          </a>
+        )}
         {fans.total > 0 && (
           <p className="text-label text-muted">
             {fansOn.length ? `Fan on: ${fansOn.map((f) => f.name.replace(/ fan$/i, '')).join(', ')}` : 'Fans off'}

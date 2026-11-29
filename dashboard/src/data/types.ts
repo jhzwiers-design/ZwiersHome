@@ -19,7 +19,7 @@ export type Availability =
   /** Its integration/service can't report a state, so the state is unknown. */
   | 'unavailable';
 
-export type IntegrationId = 'smartthings' | 'carrier' | 'omnilogic' | 'ring' | 'dolphin';
+export type IntegrationId = 'smartthings' | 'carrier' | 'omnilogic' | 'ring' | 'dolphin' | 'gemstone';
 
 export interface Integration {
   id: IntegrationId;
@@ -95,6 +95,46 @@ export interface Fan {
   speeds: FanSpeed[];
   /** "All Off" also turns this fan off (the Master Bedroom fan is left alone). */
   inAllOff: boolean;
+  lastChanged: number;
+}
+
+// ── Exterior lighting (Gemstone Lights Hub2) ─────────────────────────────────
+
+export type GemstoneEffect = 'solid' | 'chase' | 'fade' | 'twinkle' | 'wave' | 'rainbow';
+
+/** One controllable run of permanent exterior lights. */
+export interface GemstoneZone {
+  id: string;
+  name: string;
+  on: boolean;
+  /** Hex colour, e.g. "#ffb46b". */
+  color: string;
+  /** 1–100 */
+  brightness: number;
+}
+
+/** A saved design (pattern) from the Gemstone app. */
+export interface GemstoneDesign {
+  id: string;
+  name: string;
+  colors: string[];
+  effect: GemstoneEffect;
+  speed: number;
+}
+
+export interface ExteriorLighting {
+  deviceId: string;
+  name: string;
+  on: boolean;
+  color: string;
+  brightness: number;
+  effect: GemstoneEffect;
+  /** Animation speed 1–100 (ignored for solid). */
+  speed: number;
+  zones: GemstoneZone[];
+  designs: GemstoneDesign[];
+  /** The design currently showing, or null after a manual change. */
+  activeDesignId: string | null;
   lastChanged: number;
 }
 
@@ -261,5 +301,6 @@ export interface HomeSnapshot {
   scenes: Scene[];
   climate: ClimateSystem[];
   pool: PoolSystem | null;
+  exterior: ExteriorLighting | null;
   security: { cameras: Camera[]; chimes: Chime[]; events: SecurityEvent[] };
 }

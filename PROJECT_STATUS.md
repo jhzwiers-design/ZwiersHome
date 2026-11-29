@@ -17,6 +17,7 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
 | 2026-11-25 | Stack: React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4 (token-driven), Radix primitives, Zustand, Zod, Lucide icons, Inter (bundled locally, no external font service). |
 
 ## Completed
+- 2026-11-28: **Exterior lighting (Gemstone Lights Hub2)** inside Lighting: Interior / Exterior switch; power, colour, brightness, effects, speed, zones and saved designs on sample data. Real zones/designs and the Home Assistant integration are still to confirm.
 - 2026-11-26: **Home map redrawn from the architect's first-floor plan** (real proportions, labelled office, foyer, dining, baths, etc.; the Upstairs as a separate dashed tile). Public builds still show the demo layout.
 - 2026-11-27: **Front Outdoor Light removed.** You confirmed it doesn't exist (a stale SmartThings entry), so the home has 12 lights.
 - 2026-11-26: **All 13 lights are dimmable** (you confirmed every light is on a dimmer); each now has a brightness slider.
@@ -161,6 +162,7 @@ _Running log of completed work, open tasks, and known limitations. Updated each 
 - [ ] Users / wall tablet model
 - [x] Direction chosen: **one-time purchases, no subscriptions** (Home Assistant Green + Zigbee/Z-Wave adapters; see go-live plan)
 - [ ] Upstairs Fan: does its wall control have speeds (Low/Medium/High) or on/off only?
+- [ ] Gemstone Hub2: real zone names, saved designs, and which Home Assistant integration to use (local API vs community).
 - [ ] Later: Dolphin model number
 
 ## Outstanding issues (prototype)

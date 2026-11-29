@@ -2,12 +2,16 @@
  * Lights & fans — every light and fan grouped by area (from Home Assistant
  * Areas), scenes, area-level light on/off and filters.
  */
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { ExteriorLightingPanel, LightStrip } from '@/components/domain/ExteriorLighting';
+import { useSlidingIndicator } from '@/hooks/useSlidingIndicator';
+import { usePreferences } from '@/store/preferences';
+import { cx } from '@/components/primitives';
 import { FanRow } from '@/components/domain/FanRow';
 import { CameraView } from '@/components/domain/SecurityParts';
 import { LightRow } from '@/components/domain/LightRow';
 import { Segmented } from '@/components/controls';
-import { ArrowRight, Lightbulb, Map, Sparkles, Video, Waves } from 'lucide-react';
+import { ArrowRight, House, Lightbulb, Map, Sparkles, Video, Waves } from 'lucide-react';
 import { HomeMap, roomStats } from '@/components/domain/HomeMap';
 import { floorPlan } from '@/config/floorplan';
 import { PageHeader, Section, Stack } from '@/components/layout-parts';
@@ -19,7 +23,118 @@ import { SceneButton } from '@/components/domain/Scenes';
 
 type Filter = 'all' | 'on' | 'unreachable';
 
+type LightingSection = 'interior' | 'exterior';
+
+/** Section from the address (#/lighting?view=exterior), so it can be linked and survives reloads. */
+function sectionFromHash(): LightingSection | null {
+  const v = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('view');
+  return v === 'interior' || v === 'exterior' ? v : null;
+}
+
+/**
+ * Lighting — one destination, two systems:
+ *   Interior  SmartThings lights and fans by room, with the home map
+ *   Exterior  Gemstone Lights Hub2 (colours, effects, zones, saved designs)
+ */
 export function Lighting({ s }: { s: HomeSnapshot }) {
+  const remembered = usePreferences((p) => p.lightingSection);
+  const setPref = usePreferences((p) => p.set);
+  const [section, setSection] = useState<LightingSection>(() => sectionFromHash() ?? remembered);
+  useEffect(() => {
+    const onHash = () => {
+      const v = sectionFromHash();
+      if (v) setSection(v);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const choose = (v: LightingSection) => {
+    setSection(v);
+    setPref('lightingSection', v);
+    // Update the address without a navigation (no scroll jump, no remount).
+    window.history.replaceState(null, '', `#/lighting?view=${v}`);
+  };
+  const sum = lightingSummary(s);
+  const ext = s.exterior;
+
+  return (
+    <Stack tone="lighting">
+      <PageHeader
+        title="Lighting"
+        summary={
+          <>
+            Inside <span className="num text-fg">{sum.on}</span> of {sum.total} on
+            {ext && (
+              <>
+                {' · '}Outside <span className="text-fg">{ext.on ? (ext.designs.find((d) => d.id === ext.activeDesignId)?.name ?? 'Custom') : 'off'}</span>
+              </>
+            )}
+          </>
+        }
+      />
+      <SectionSwitch s={s} value={section} onChange={choose} />
+      <div key={section} id="lighting-panel" role="tabpanel" aria-label={section === 'interior' ? 'Interior lighting' : 'Exterior lighting'} className="animate-zh-page">
+        {section === 'interior' ? <InteriorLighting s={s} /> : <ExteriorLightingPanel s={s} />}
+      </div>
+    </Stack>
+  );
+}
+
+/** Interior / Exterior switch: big, obvious, sticky under the top bar on phones. */
+function SectionSwitch({ s, value, onChange }: { s: HomeSnapshot; value: LightingSection; onChange: (v: LightingSection) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { style } = useSlidingIndicator(ref, '[aria-selected="true"]', value);
+  const sum = lightingSummary(s);
+  const fans = fanSummary(s);
+  const ext = s.exterior;
+  const extName = ext ? (ext.on ? (ext.designs.find((d) => d.id === ext.activeDesignId)?.name ?? 'Custom') : 'Off') : 'Not connected';
+  const items: { id: LightingSection; title: string; sub: string; short: string; icon: typeof House }[] = [
+    { id: 'interior', title: 'Interior', sub: `${sum.on} of ${sum.total} lights${fans.total ? ` · ${fans.on} fan${fans.on === 1 ? '' : 's'} on` : ''}`, short: `${sum.on} of ${sum.total} on`, icon: House },
+    { id: 'exterior', title: 'Exterior', sub: ext ? `Gemstone · ${extName}` : 'Not connected', short: extName, icon: Sparkles },
+  ];
+  return (
+    <div className="sticky top-[calc(max(env(safe-area-inset-top),12px)+52px)] z-10 -mx-1 bg-bg/80 px-1 py-1 backdrop-blur-xl md:static md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div ref={ref} role="tablist" aria-label="Lighting area" className="tile relative grid grid-cols-2 gap-1 rounded-[20px]! p-1.5">
+        <span aria-hidden className="pointer-events-none absolute top-0 left-0 rounded-[15px] bg-accent shadow-[var(--accent-glow)]" style={style} />
+        {items.map((it) => {
+          const sel = value === it.id;
+          const Icon = it.icon;
+          return (
+            <button
+              key={it.id}
+              type="button"
+              role="tab"
+              aria-selected={sel}
+              aria-controls="lighting-panel"
+              onClick={() => onChange(it.id)}
+              className={cx(
+                'relative flex min-h-14 items-center gap-3 rounded-[15px] px-3 text-left transition-colors duration-[var(--dur)] sm:px-4',
+                sel ? 'text-on-accent' : 'text-fg-2 hover:bg-surface-2',
+              )}
+            >
+              <span className={cx('grid size-9 shrink-0 place-items-center rounded-full transition-colors duration-[var(--dur)]', sel ? 'bg-white/20' : 'bg-surface-2')}>
+                <Icon aria-hidden className="size-[18px]" strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-body font-semibold">{it.title}</span>
+                <span className={cx('block truncate text-micro', sel ? 'text-on-accent/85' : 'text-muted')}>
+                  <span className="sm:hidden">{it.short}</span>
+                  <span className="hidden sm:inline">{it.sub}</span>
+                </span>
+              </span>
+              {it.id === 'exterior' && ext?.on && (
+                <LightStrip className="ml-auto hidden h-1.5 w-16 sm:block" colors={ext.zones.filter((z) => z.on).map((z) => z.color)} effect={ext.effect} speed={ext.speed} on brightness={ext.brightness} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Interior: SmartThings lights and fans by room, with the home map. */
+function InteriorLighting({ s }: { s: HomeSnapshot }) {
   const config = useHome((st) => st.config)!;
   const [filter, setFilter] = useState<Filter>('all');
   const [room, setRoom] = useState<string | null>(
@@ -46,34 +161,29 @@ export function Lighting({ s }: { s: HomeSnapshot }) {
 
   return (
     <Stack tone="lighting">
-      <PageHeader
-        title="Lights & fans"
-        summary={
-          <>
-            <span className="num text-fg">{sum.on}</span> of {sum.total} lights on
-            {fans.total > 0 && (
-              <>
-                {' · '}
-                <span className="num text-fg">{fans.on}</span> of {fans.total} fans on
-              </>
-            )}
-            {sum.unreachable > 0 && <span className="text-danger"> · {sum.unreachable} unreachable</span>}
-          </>
-        }
-        actions={
-          <Segmented<Filter>
-            label="Filter lights and fans"
-            size="sm"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: 'all', label: 'All' },
-              { value: 'on', label: 'On' },
-              { value: 'unreachable', label: 'Unreachable' },
-            ]}
-          />
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-body text-muted">
+          <span className="num text-fg">{sum.on}</span> of {sum.total} lights on
+          {fans.total > 0 && (
+            <>
+              {' · '}
+              <span className="num text-fg">{fans.on}</span> of {fans.total} fans on
+            </>
+          )}
+          {sum.unreachable > 0 && <span className="text-danger"> · {sum.unreachable} unreachable</span>}
+        </p>
+        <Segmented<Filter>
+          label="Filter lights and fans"
+          size="sm"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { value: 'all', label: 'All' },
+            { value: 'on', label: 'On' },
+            { value: 'unreachable', label: 'Unreachable' },
+          ]}
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-12">
         <Section title="Home map" subtitle="Select a room" icon={Map} className="lg:col-span-8">
