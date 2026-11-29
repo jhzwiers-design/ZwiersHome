@@ -35,7 +35,13 @@ export interface DataSource {
 export interface PrototypeControls {
   setSimulatedFailures(on: boolean): void;
   simulateConnectionLoss(seconds: number): void;
-  simulateDoorbellPress(): void;
+  simulateDoorbellPress(cameraId?: string): void;
+  /** A short burst of motion (three events a few seconds apart) on one camera. */
+  simulateMotion(cameraId: string): void;
+  /** A camera stops responding for `seconds`, then comes back. */
+  simulateCameraOffline(cameraId: string, seconds: number): void;
+  /** An integration (e.g. Ring) disconnects for `seconds`, then reconnects. */
+  simulateIntegrationOutage(integrationId: string, seconds: number): void;
   reset(): void;
 }
 

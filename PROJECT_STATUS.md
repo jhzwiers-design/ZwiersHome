@@ -19,6 +19,14 @@ Previously: **Milestone 1 (design system + interactive prototype): master redesi
 | 2026-11-25 | Stack: React 19, TypeScript 5.9, Vite 8, Tailwind CSS 4 (token-driven), Radix primitives, Zustand, Zod, Lucide icons, Inter (bundled locally, no external font service). |
 
 ## Completed
+- 2026-11-28: **Notification system (simulated).**
+  - **Engine:** a unit-tested engine (6 tests) groups continuous motion, never drops events (muted ones are still recorded), keeps the event time separate from the shown time, and tracks delivery per device (shown / shown late / not available / not set up / muted).
+  - **Notification center:** a bell with an unread badge; a side panel or bottom sheet with All / Doorbells / Motion / System filters, read and unread, details, Mark all read, and Clear history (with confirmation). Tapping an alert opens that camera; on the wall display it expands in place.
+  - **Banners:** small and never full screen; doorbell only by default.
+  - **Preferences:** per-camera doorbell and motion switches, system alerts, the motion grouping window, banners, and the list of devices that receive alerts (iPhone push "not set up yet").
+  - **Simulations** in Settings → Prototype tools.
+  - **Names:** cameras named consistently (Front Door Doorbell, Side Door Doorbell, Front Yard Camera, Backyard Camera; Pool House planned).
+  - **Docs:** [docs/10-notifications.md](docs/10-notifications.md). Ring is not connected; the Ring app's alerts are unchanged.
 - 2026-11-28: **Pre-integration refinement.**
   - **Audit:** 54 automated runs (9 screens × 3 sizes × 2 themes) plus a manual review → [docs/06](docs/06-refinement-audit.md).
   - **Thermostat dial:** handle-only drag (no jumps from tapping the ring, no accidental changes while scrolling). Verified: drag 68→76°, rapid presses settle once.
@@ -156,7 +164,7 @@ Previously: **Milestone 1 (design system + interactive prototype): master redesi
 **M2: data-source layer + Home Assistant connection (code only).** Build `HomeAssistantSource` behind the existing interface: login flow, token storage per §3.1a, registry discovery by areas/labels, live state, command mapping, reconnects. It can be developed and unit-tested without a running Home Assistant. A real connection waits for M3, the optional Home Assistant trial on this Mac, **which needs your approval to install**.
 
 ## Waiting on you
-- [ ] **Climate naming conflict:** the refinement brief says West Wing = downstairs only and East Wing = downstairs + upstairs, but your later correction (28 Nov) says the two-zone, garage-side system is the West Wing. The app follows the correction. Please confirm.
+- [x] Climate layout confirmed (28 Nov): **West Wing (garage side) = 2 zones on one heat pump; East Wing = 1 zone.**
 - [ ] Repository history (the GitHub repo is private) still contains family names in old sample data and the "made by john" floor plan from one push. Remove it with a history rewrite? Needs your go-ahead.
 - [ ] **Design review of the master redesign** (red-for-controls identity, motion, two-thermostat Climate, Home display).
 - [x] West Wing thermostat: **same model as the East Wing** (Carrier).

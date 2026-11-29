@@ -12,6 +12,7 @@ import { Gauge, House, Lightbulb, MonitorSmartphone, Moon, Settings2, ShieldChec
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSlidingIndicator } from '@/hooks/useSlidingIndicator';
 import { WallDock } from '@/layout/WallDock';
+import { NotificationBell } from '@/components/NotificationCenter';
 import { cx } from '@/components/primitives';
 import type { Route } from '@/hooks';
 import { useNow } from '@/hooks';
@@ -115,6 +116,7 @@ function TopBar() {
           {connLabel(conn)}
           <span className="num text-muted">· {formatTime(now, clock)}</span>
         </span>
+        <NotificationBell />
         <ThemeSwitch />
       </div>
     </header>

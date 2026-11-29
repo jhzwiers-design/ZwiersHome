@@ -115,6 +115,7 @@ More docs:
 - [Integration readiness](../docs/07-integration-readiness.md)
 - [Refinement audit](../docs/06-refinement-audit.md)
 - [Roadmap](../docs/09-roadmap.md)
+- [Notifications](../docs/10-notifications.md)
 
 ## Accessibility
 - Every control is reachable by keyboard: Radix primitives for switches, sliders and dialogs, native radios for segmented controls, and a keyboard slider on the dial.

@@ -7,6 +7,7 @@
  *  - Tracks which controls have a command in flight (for pending indicators).
  *  - Turns new doorbell presses into an on-screen notification.
  */
+import { notifyFromSnapshots } from '@/notifications/store';
 import { create } from 'zustand';
 import { loadConfig } from '@/config/home.config';
 import type { HomeConfig } from '@/config/schema';
@@ -103,19 +104,13 @@ export function startHome(): DataSource | null {
   useHome.setState({ config: loaded.config });
   source = createDataSource(loaded.config);
 
-  let seenEvents: Set<string> | null = null;
+  let last: HomeSnapshot | null = null;
   source.subscribe((snapshot) => {
-    // Announce doorbell presses that arrive while the dashboard is open.
-    const ids = new Set(snapshot.security.events.map((e) => e.id));
-    if (seenEvents) {
-      for (const ev of snapshot.security.events) {
-        if (!seenEvents.has(ev.id) && ev.kind === 'ding') {
-          const cam = snapshot.security.cameras.find((c) => c.id === ev.cameraId);
-          useHome.getState().notify({ tone: 'event', title: `Doorbell · ${cam?.name ?? 'Camera'}`, detail: 'Someone pressed the doorbell' });
-        }
-      }
+    // Doorbell, motion, camera and connection changes → the notification system.
+    if (snapshot.connection.status === 'connected' || last) {
+      notifyFromSnapshots(last, snapshot);
+      last = snapshot;
     }
-    seenEvents = ids;
     useHome.setState({ snapshot });
   });
   void source.connect();

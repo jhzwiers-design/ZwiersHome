@@ -39,7 +39,7 @@ Legend:
 | Zone temperature, humidity, mode, heat/cool targets, Auto "keep" range | 🧪, ❓ via the community `ha_carrier` (cloud) |
 | Fan mode, comfort presets, resume schedule | 🧪, ❓ |
 | Equipment readings (filter, airflow, blower, stage) | 🧪 sample only, 🛠 depends on what the integration exposes |
-| Which thermostat runs which zones | West Wing (garage side): downstairs + upstairs, one heat-pump system. East Wing: downstairs. ❓ please confirm (see the note in PROJECT_STATUS) |
+| Which thermostat runs which zones | West Wing (garage side): downstairs + upstairs, one heat-pump system. East Wing: one zone. Confirmed by you on 28 Nov. |
 
 ### Pool & Spa (Hayward OmniLogic)
 | Capability | Status |
@@ -75,7 +75,6 @@ Integration: [xagon0/ha-gemstone-lights](https://github.com/xagon0/ha-gemstone-l
 | Update timing | Polls every 30 s and after commands; spaces rapid commands (1–2 s) | Pending states shown; "can take a second or two" note |
 
 ## 3. Information still needed
-- Confirmation of the climate wing names (the latest spec and the latest correction disagree; see PROJECT_STATUS).
 - Gemstone Zone Manager: real zone names and pixel ranges, and your saved designs.
 - Protocols of the 10 unidentified SmartThings switches; the Upstairs Fan's speeds.
 - OmniLogic model, firmware, equipment list and pump type.

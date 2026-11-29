@@ -164,7 +164,7 @@ export function EventList({ events, cameras, limit, groupByDay = true }: { event
  * Line-drawing stand-ins for each camera's view, drawn from the camera sketch
  * on the floor plan. They show what the camera faces, not real footage.
  */
-function Scene({ scene }: { scene: Camera['scene'] }) {
+export function Scene({ scene }: { scene: Camera['scene'] }) {
   const hi = 'var(--video-sketch-2)';
   switch (scene) {
     case 'front-door': // doorbell looking out over the front porch and walk

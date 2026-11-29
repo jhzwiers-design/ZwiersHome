@@ -27,6 +27,7 @@ import type { HomeSnapshot } from '@/data/types';
 import { inTimeWindow, useNow } from '@/hooks';
 import { ConnectionDot, connLabel, Mark, ThemeSwitch } from '@/layout/AppShell';
 import { WallDock } from '@/layout/WallDock';
+import { NotificationBell } from '@/components/NotificationCenter';
 import { formatDate, formatTemp, formatTime, relativeTime } from '@/lib/format';
 import { climateAreas, zoneStatusLine, deriveAlerts, isStale, lightingSummary, lightsByArea, outdoorTemp, statusSentence } from '@/lib/selectors';
 import { useHome } from '@/store/home';
@@ -288,6 +289,7 @@ export function WallFrame({ s, calm, night, onWake, children }: { s: HomeSnapsho
               Prototype · sample data
             </span>
           )}
+          <NotificationBell className="size-11" />
           <ThemeSwitch />
           <a href="#/settings" aria-label="Settings" className="grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-fg">
             <Settings2 aria-hidden className="size-5" strokeWidth={1.7} />

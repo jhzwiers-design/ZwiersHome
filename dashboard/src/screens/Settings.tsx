@@ -4,7 +4,9 @@
  * Never shows tokens, passwords or other credentials.
  */
 import { Segmented, Toggle } from '@/components/controls';
-import { FlaskConical, Info, LayoutGrid, Link2, MonitorSmartphone, Palette, Plug } from 'lucide-react';
+import { Bell, FlaskConical, Info, LayoutGrid, Link2, MonitorSmartphone, Palette, Plug } from 'lucide-react';
+import { floorPlan } from '@/config/floorplan';
+import { alertName, useNotifications } from '@/notifications/store';
 import { KeyValueList, Note, PageHeader, Section, Stack } from '@/components/layout-parts';
 import { Button, SampleTag } from '@/components/primitives';
 import type { OverviewModule } from '@/config/schema';
@@ -185,6 +187,8 @@ export function Settings({ s }: { s: HomeSnapshot }) {
         </SettingRow>
       </Section>
 
+      <NotificationSettings s={s} />
+
       <Section title="Connection" icon={Link2}>
         <KeyValueList
           columns={1}
@@ -235,9 +239,25 @@ export function Settings({ s }: { s: HomeSnapshot }) {
               Disconnect for 8 s
             </Button>
           </SettingRow>
-          <SettingRow title="Simulate doorbell press" hint="Adds a doorbell event and shows the live notification.">
-            <Button size="sm" variant="quiet" disabled={!connected} onClick={() => proto.simulateDoorbellPress()}>
-              Ring doorbell
+          <SettingRow title="Simulate doorbell press" hint="Adds a doorbell event and shows the notification banner.">
+            <Button size="sm" variant="quiet" disabled={!connected} onClick={() => proto.simulateDoorbellPress('cam-front')}>
+              Front Door
+            </Button>
+            <Button size="sm" variant="quiet" disabled={!connected} onClick={() => proto.simulateDoorbellPress('cam-mandoor')}>
+              Side Door
+            </Button>
+          </SettingRow>
+          <SettingRow title="Simulate motion" hint="Three motion events a few seconds apart on the Backyard camera. They're grouped into one notification.">
+            <Button size="sm" variant="quiet" disabled={!connected} onClick={() => proto.simulateMotion('cam-backyard')}>
+              Motion burst
+            </Button>
+          </SettingRow>
+          <SettingRow title="Simulate camera problems" hint="The Front Yard camera goes offline for 10 seconds, or the Ring connection drops for 10 seconds.">
+            <Button size="sm" variant="quiet" disabled={!connected} onClick={() => proto.simulateCameraOffline('cam-frontyard', 10)}>
+              Camera offline
+            </Button>
+            <Button size="sm" variant="quiet" disabled={!connected} onClick={() => proto.simulateIntegrationOutage('ring', 10)}>
+              Ring disconnects
             </Button>
           </SettingRow>
           <SettingRow title="Reset sample data" hint="Restores every sample value and preference to its starting state.">
@@ -268,5 +288,85 @@ export function Settings({ s }: { s: HomeSnapshot }) {
         />
       </Section>
     </Stack>
+  );
+}
+
+/** Which alerts this device shows, and where notifications are delivered. */
+function NotificationSettings({ s }: { s: HomeSnapshot }) {
+  const prefs = useNotifications((n) => n.prefs);
+  const targets = useNotifications((n) => n.targets);
+  const setCameraPref = useNotifications((n) => n.setCameraPref);
+  const setPrefs = useNotifications((n) => n.setPrefs);
+  const planned = floorPlan.cameras.filter((c) => c.planned);
+  return (
+    <Section title="Notifications" icon={Bell} subtitle="Sample events only. Nothing is sent to phones yet.">
+      {s.security.cameras.map((cam) => {
+        const p = prefs.cameras[cam.id] ?? { doorbell: true, motion: true };
+        return (
+          <SettingRow key={cam.id} title={alertName(cam)} hint={cam.kind === 'doorbell' ? 'Doorbell presses are high priority.' : 'Motion only.'}>
+            {cam.kind === 'doorbell' && (
+              <label className="flex items-center gap-2 text-label text-fg-2">
+                Doorbell
+                <Toggle checked={p.doorbell} onChange={(v) => setCameraPref(cam.id, 'doorbell', v)} label={`${alertName(cam)} doorbell alerts`} />
+              </label>
+            )}
+            <label className="flex items-center gap-2 text-label text-fg-2">
+              Motion
+              <Toggle checked={p.motion} onChange={(v) => setCameraPref(cam.id, 'motion', v)} label={`${alertName(cam)} motion alerts`} />
+            </label>
+          </SettingRow>
+        );
+      })}
+      {planned.map((c) => (
+        <SettingRow key={c.cameraId} title={`${c.planned!.name} Camera`} hint="Planned, not installed yet. Alerts will appear here once it's added.">
+          <span className="rounded-full border border-dashed border-control px-3 py-1 text-label text-muted">Not installed</span>
+        </SettingRow>
+      ))}
+      <SettingRow title="System alerts" hint="A camera going offline, or losing the connection to Ring.">
+        <Toggle checked={prefs.system} onChange={(v) => setPrefs({ system: v })} label="System alerts" />
+      </SettingRow>
+      <SettingRow title="Group repeated motion" hint="Motion from the same camera within this time becomes one notification. Every event is still recorded.">
+        <Segmented
+          label="Group repeated motion"
+          value={String(prefs.motionCooldownMin)}
+          onChange={(v) => setPrefs({ motionCooldownMin: Number(v) })}
+          options={[
+            { value: '1', label: '1 min' },
+            { value: '3', label: '3 min' },
+            { value: '5', label: '5 min' },
+            { value: '10', label: '10 min' },
+          ]}
+        />
+      </SettingRow>
+      <SettingRow title="Banners on this screen" hint="A small banner at the edge of the screen, never full screen. The bell always shows the full history.">
+        <Segmented
+          label="Banners on this screen"
+          value={prefs.banners}
+          onChange={(v) => setPrefs({ banners: v as 'doorbell' | 'all' | 'none' })}
+          options={[
+            { value: 'doorbell', label: 'Doorbell only' },
+            { value: 'all', label: 'Everything' },
+            { value: 'none', label: 'None' },
+          ]}
+        />
+      </SettingRow>
+      <div className="mt-2">
+        <p className="mb-2 text-label font-medium text-muted">Where notifications go</p>
+        <ul className="divide-y divide-rule rounded-[16px] border border-rule">
+          {targets.map((t) => (
+            <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <span>
+                <span className="block text-body text-fg">{t.name}</span>
+                <span className="block text-label text-muted">{t.channel === 'push' ? 'Phone notification (needs the Home Assistant Companion app)' : 'Inside Zwiers Home while it is open'}</span>
+              </span>
+              <span className={t.ready ? 'rounded-full bg-positive-soft px-3 py-1 text-label text-fg' : 'rounded-full border border-dashed border-control px-3 py-1 text-label text-muted'}>
+                {t.ready ? 'Active' : t.channel === 'push' ? 'Not set up yet' : 'Not installed yet'}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Note className="mt-3">Your Ring app notifications stay on. Zwiers Home will only replace them after its own alerts have been tested on your phones.</Note>
+      </div>
+    </Section>
   );
 }

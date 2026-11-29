@@ -102,9 +102,46 @@ export class SampleDataSource implements DataSource, PrototypeControls {
     });
   }
 
-  simulateDoorbellPress(): void {
+  simulateMotion(cameraId: string): void {
     if (this.s.connection.status !== 'connected') return;
-    const cam = this.s.security.cameras[0];
+    [0, 2500, 5000].forEach((delay, i) =>
+      this.later(delay, () => {
+        const now = Date.now();
+        this.update((d) => {
+          d.security.events = [{ id: `ev-${now}-mo${i}`, cameraId, kind: 'motion', at: now }, ...d.security.events];
+        });
+      }),
+    );
+  }
+
+  simulateCameraOffline(cameraId: string, seconds: number): void {
+    const cam = this.s.security.cameras.find((c) => c.id === cameraId);
+    if (!cam) return;
+    const set = (a: 'online' | 'offline') =>
+      this.update((d) => {
+        const dev = d.devices.find((x) => x.id === cam.deviceId);
+        if (dev) dev.availability = a;
+      });
+    set('offline');
+    this.later(seconds * 1000, () => set('online'));
+  }
+
+  simulateIntegrationOutage(integrationId: string, seconds: number): void {
+    const set = (status: 'connected' | 'disconnected') =>
+      this.update((d) => {
+        const i = d.integrations.find((x) => x.id === integrationId);
+        if (i) {
+          i.status = status;
+          i.lastUpdated = Date.now();
+        }
+      });
+    set('disconnected');
+    this.later(seconds * 1000, () => set('connected'));
+  }
+
+  simulateDoorbellPress(cameraId?: string): void {
+    if (this.s.connection.status !== 'connected') return;
+    const cam = this.s.security.cameras.find((c) => c.id === cameraId) ?? this.s.security.cameras[0];
     if (!cam) return;
     const now = Date.now();
     this.update((d) => {

@@ -138,10 +138,10 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
       dev('d-chlorinator', 'Salt Chlorinator', 'backyard', 'pool', 'omnilogic', 'Hayward', 'AquaRite cell (sample)', 'Ethernet', 'online', ago(0.1 * MIN), 120),
       dev('d-waterfall', 'Waterfall Valve', 'backyard', 'pool', 'omnilogic', 'Hayward', 'Valve actuator (sample)', 'Ethernet', 'online', ago(0.1 * MIN), 120),
       // Security
-      dev('d-doorbell', 'Front Door', 'porch', 'security', 'ring', 'Ring', __PUBLIC__ ? 'Video doorbell' : 'Wired Doorbell Plus (2nd Gen)', 'Wi-Fi', 'online', ago(0.3 * MIN), 600),
-      dev('d-doorbell-man', 'Man Door Doorbell', 'mandoor', 'security', 'ring', 'Ring', 'Video doorbell (model to confirm)', 'Wi-Fi', 'online', ago(0.4 * MIN), 600),
-      dev('d-cam-backyard', 'Backyard Floodlight Cam', 'outside', 'security', 'ring', 'Ring', 'Spotlight Cam (2nd Gen)', 'Wi-Fi', 'online', ago(0.5 * MIN), 600),
-      dev('d-cam-frontyard', 'Front Yard Floodlight Cam', 'frontyard', 'security', 'ring', 'Ring', 'Spotlight Cam (2nd Gen)', 'Wi-Fi', 'online', ago(0.5 * MIN), 600),
+      dev('d-doorbell', 'Front Door Doorbell', 'porch', 'security', 'ring', 'Ring', __PUBLIC__ ? 'Video doorbell' : 'Wired Doorbell Plus (2nd Gen)', 'Wi-Fi', 'online', ago(0.3 * MIN), 600),
+      dev('d-doorbell-man', 'Side Door Doorbell', 'mandoor', 'security', 'ring', 'Ring', 'Video doorbell (model to confirm)', 'Wi-Fi', 'online', ago(0.4 * MIN), 600),
+      dev('d-cam-backyard', 'Backyard Camera', 'outside', 'security', 'ring', 'Ring', 'Spotlight Cam (2nd Gen)', 'Wi-Fi', 'online', ago(0.5 * MIN), 600),
+      dev('d-cam-frontyard', 'Front Yard Camera', 'frontyard', 'security', 'ring', 'Ring', 'Spotlight Cam (2nd Gen)', 'Wi-Fi', 'online', ago(0.5 * MIN), 600),
       dev('d-chime', 'Chime', 'kitchen', 'security', 'ring', 'Ring', 'Chime', 'Wi-Fi', 'online', ago(1 * MIN), 600),
       // Cleaner
       dev('d-dolphin', 'Pool Cleaner', 'backyard', 'cleaner', 'dolphin', 'Maytronics', 'Dolphin Nautilus (model to confirm)', 'Cloud', 'unavailable', null, 3600, 'Integration not configured yet'),
@@ -462,7 +462,7 @@ export function createSampleSnapshot(now = Date.now()): HomeSnapshot {
           hasRecordingPlan: null,
         },
         // Placed from your camera sketch on the floor plan (26 Nov 2026).
-        { id: 'cam-mandoor', deviceId: 'd-doorbell-man', name: 'Man Door', kind: 'doorbell', areaId: 'mandoor', scene: 'man-door', motionDetection: true, wifiSignalDbm: -61, liveView: 'supported', hasRecordingPlan: null },
+        { id: 'cam-mandoor', deviceId: 'd-doorbell-man', name: 'Side Door', kind: 'doorbell', areaId: 'mandoor', scene: 'man-door', motionDetection: true, wifiSignalDbm: -61, liveView: 'supported', hasRecordingPlan: null },
         { id: 'cam-backyard', deviceId: 'd-cam-backyard', name: 'Backyard', kind: 'spotlight', areaId: 'outside', scene: 'backyard', motionDetection: true, wifiSignalDbm: -63, liveView: 'supported', hasRecordingPlan: null },
         { id: 'cam-frontyard', deviceId: 'd-cam-frontyard', name: 'Front Yard', kind: 'spotlight', areaId: 'frontyard', scene: 'front-yard', motionDetection: true, wifiSignalDbm: -58, liveView: 'supported', hasRecordingPlan: null },
       ],

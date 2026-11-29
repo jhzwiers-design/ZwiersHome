@@ -1,7 +1,7 @@
 /**
  * Security — Ring doorbell and chime: camera, device status, event history.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CameraView, EventList } from '@/components/domain/SecurityParts';
 import { Button } from '@/components/primitives';
 import { RangeSlider, Segmented } from '@/components/controls';
@@ -27,7 +27,25 @@ export function Security({ s }: { s: HomeSnapshot }) {
   const clock = usePreferences((p) => p.clock);
   const now = useNow(30_000);
   const [filter, setFilter] = useState<EventFilter>('all');
-  const [mapArea, setMapArea] = useState<string | null>(() => s.security.cameras[0]?.areaId ?? null);
+  // A notification can open a specific camera: #/security?camera=cam-mandoor
+  const cameraFromHash = () => {
+    const id = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('camera');
+    return s.security.cameras.find((c) => c.id === id)?.areaId ?? null;
+  };
+  const [mapArea, setMapArea] = useState<string | null>(() => cameraFromHash() ?? s.security.cameras[0]?.areaId ?? null);
+  useEffect(() => {
+    const go = () => {
+      const area = cameraFromHash();
+      if (area) {
+        setMapArea(area);
+        document.getElementById('camera-map')?.scrollIntoView({ block: 'start' });
+      }
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const cam = s.security.cameras[0];
   const chime = s.security.chimes[0];
 
@@ -164,7 +182,7 @@ function CameraMap({ s, area, onArea }: { s: HomeSnapshot; area: string | null; 
   const areaName = s.areas.find((a) => a.id === area)?.name ?? 'Select a camera';
   const events = s.security.events.filter((e) => cams.some((c) => c.id === e.cameraId)).sort((a, b) => b.at - a.at);
   return (
-    <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-12">
+    <div id="camera-map" className="grid scroll-mt-24 grid-cols-1 gap-4 md:gap-5 lg:grid-cols-12">
       <Section title="Camera map" subtitle="Tap a camera to see its view" icon={MapIcon} className="lg:col-span-8">
         <HomeMap s={s} selected={area} onSelect={onArea} defaultLayer="cameras" />
       </Section>

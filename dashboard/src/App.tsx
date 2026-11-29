@@ -4,6 +4,7 @@
  */
 import { lazy, Suspense, useEffect } from 'react';
 import { cancelConfirm, ConfirmHost } from '@/components/ConfirmDialog';
+import { NotificationCenter, useNotificationBanners } from '@/components/NotificationCenter';
 import { Toaster } from '@/components/Toaster';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Skeleton } from '@/components/primitives';
@@ -58,6 +59,7 @@ export function App() {
   const ambient = usePreferences((p) => p.wall.ambient);
   const idleMinutes = usePreferences((p) => p.wall.idleMinutes);
   const setCalm = useWallCalm((w) => w.setCalm);
+  useNotificationBanners();
 
   // Opening the Home display makes this device a wall display (until turned off).
   useEffect(() => {
@@ -86,6 +88,7 @@ export function App() {
     return (
       <>
         <ErrorBoundary resetKey={route}>{ready ? <Wall s={snapshot} /> : <LoadingScreen />}</ErrorBoundary>
+        <NotificationCenter />
         <ConfirmHost />
         <Toaster placement="top" />
       </>
@@ -108,6 +111,7 @@ export function App() {
           <LoadingScreen />
         )}
       </AppShell>
+      <NotificationCenter />
       <ConfirmHost />
       <Toaster />
     </>

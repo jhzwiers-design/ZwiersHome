@@ -222,6 +222,17 @@
 .zh-dialog[data-state='open'] { animation: zh-dialog-in 220ms var(--ease-out) both; }
 .zh-dialog[data-state='closed'] { animation: zh-dialog-out 160ms var(--ease) both; }
 .zh-overlay[data-state='open'] { animation: zh-fade 220ms var(--ease) both; }
+/* Notification sheet: up from the bottom on phones, in from the right on wider screens */
+@keyframes zh-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes zh-sheet-down { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes zh-sheet-in { from { transform: translateX(calc(100% + 24px)); } to { transform: none; } }
+@keyframes zh-sheet-out { from { transform: none; } to { transform: translateX(calc(100% + 24px)); } }
+.zh-sheet[data-state='open'] { animation: zh-sheet-up 320ms var(--ease-out) both; }
+.zh-sheet[data-state='closed'] { animation: zh-sheet-down 200ms var(--ease) both; }
+@media (min-width: 768px) {
+  .zh-sheet[data-state='open'] { animation-name: zh-sheet-in; }
+  .zh-sheet[data-state='closed'] { animation-name: zh-sheet-out; }
+}
 .zh-overlay[data-state='closed'] { animation: zh-fade-out 160ms var(--ease) both; }
 
 /* Staggered entrance: direct children of .stagger (and grids inside) rise one after another. */
@@ -280,6 +291,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
   .animate-zh-in, .animate-zh-rise, .animate-zh-tick, .animate-zh-pulse, .animate-zh-pop, .animate-zh-slide-in, .animate-zh-slide-out, .animate-zh-page, .animate-zh-done, .zh-dialog, .zh-overlay, .zh-ripple { animation: none !important; }
   .zh-ripple { display: none; }
   .map-ping { animation: none; opacity: 0.35; }
+  .zh-sheet { animation: none !important; }
   .lift:hover, .lift:active, button:not(:disabled):active { transform: none; }
   html.theme-fade * { transition: none !important; }
 }
