@@ -11,4 +11,5 @@ The owner is building a process book and portfolio page from this project. After
 - Sample data only until the owner approves real integrations. Never change real devices, accounts, SmartThings, Ring, Carrier, Hayward or eero settings, and never re-pair devices or change the network without explicit approval.
 - Never store credentials or tokens in the repo or the frontend.
 - Public builds (`__PUBLIC__`) must not contain family names, the real floor plan or model numbers. Check `dist/` before pushing.
+- `made by john/` (the owner's own design files) and `dashboard/src/assets/private/` (photos of the home) stay on this computer only. Both are git-ignored; before every commit, check that the staged files contain neither.
 - The owner approves each push to GitHub; pushing redeploys home.johnzwiers.com.
