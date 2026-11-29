@@ -113,6 +113,9 @@ export interface GemstoneZone {
   brightness: number;
 }
 
+export type DesignFolder = 'everyday' | 'holidays' | 'seasons' | 'sports';
+export type DesignIcon = 'bulb' | 'snow' | 'leaf' | 'wheat' | 'tree' | 'sparkles' | 'heart' | 'clover' | 'egg' | 'flag' | 'ghost' | 'party' | 'trophy' | 'flower';
+
 /** A saved design (pattern) from the Gemstone app. */
 export interface GemstoneDesign {
   id: string;
@@ -120,6 +123,24 @@ export interface GemstoneDesign {
   colors: string[];
   effect: GemstoneEffect;
   speed: number;
+  folder: DesignFolder;
+  icon: DesignIcon;
+  favorite: boolean;
+}
+
+/** "Sunset −30 min → 11:59 PM" style timer. Start/end are "HH:MM", "sunset±N" or "sunrise±N". */
+export interface GemstoneTimer {
+  id: string;
+  designId: string;
+  start: string;
+  end: string;
+  enabled: boolean;
+}
+
+/** Autopilot: plays holiday designs automatically on their dates. */
+export interface GemstoneAutopilot {
+  enabled: boolean;
+  upcoming: { id: string; name: string; date: string; designId: string }[];
 }
 
 export interface ExteriorLighting {
@@ -135,6 +156,10 @@ export interface ExteriorLighting {
   designs: GemstoneDesign[];
   /** The design currently showing, or null after a manual change. */
   activeDesignId: string | null;
+  /** Most recent first. */
+  recentDesignIds: string[];
+  timers: GemstoneTimer[];
+  autopilot: GemstoneAutopilot;
   lastChanged: number;
 }
 

@@ -16,6 +16,9 @@ export type Command =
   | { type: 'exterior.set'; on?: boolean; color?: string; brightness?: number; effect?: GemstoneEffect; speed?: number }
   | { type: 'exterior.zone'; zoneId: string; on?: boolean; color?: string; brightness?: number }
   | { type: 'exterior.design'; designId: string }
+  | { type: 'exterior.favorite'; designId: string; favorite: boolean }
+  | { type: 'exterior.timer'; timerId: string; enabled: boolean }
+  | { type: 'exterior.autopilot'; enabled: boolean }
   | { type: 'scene.activate'; sceneId: string }
   | { type: 'climate.setMode'; zoneId: string; mode: HvacMode }
   | { type: 'climate.setSetpoints'; zoneId: string; heat?: number; cool?: number }
@@ -57,6 +60,12 @@ export function commandTarget(cmd: Command): string {
       return `exterior:zone:${cmd.zoneId}`;
     case 'exterior.design':
       return `exterior:design:${cmd.designId}`;
+    case 'exterior.favorite':
+      return `exterior:fav:${cmd.designId}`;
+    case 'exterior.timer':
+      return `exterior:timer:${cmd.timerId}`;
+    case 'exterior.autopilot':
+      return 'exterior:autopilot';
     case 'scene.activate':
       return `scene:${cmd.sceneId}`;
     case 'climate.setMode':
@@ -128,7 +137,10 @@ export function validateCommand(cmd: Command, s: HomeSnapshot, config: HomeConfi
     }
     case 'exterior.set':
     case 'exterior.zone':
-    case 'exterior.design': {
+    case 'exterior.design':
+    case 'exterior.favorite':
+    case 'exterior.timer':
+    case 'exterior.autopilot': {
       const ext = s.exterior;
       if (!ext) throw new CommandError('No exterior lighting system.', 'validation');
       deviceAvailable(ext.deviceId, ext.name);
@@ -139,7 +151,8 @@ export function validateCommand(cmd: Command, s: HomeSnapshot, config: HomeConfi
       }
       if (cmd.type === 'exterior.set' && cmd.speed !== undefined && !inRange(cmd.speed, 1, 100)) throw new CommandError('Speed must be 1–100.', 'validation');
       if (cmd.type === 'exterior.zone' && !ext.zones.some((z) => z.id === cmd.zoneId)) throw new CommandError('Unknown zone.', 'validation');
-      if (cmd.type === 'exterior.design' && !ext.designs.some((d) => d.id === cmd.designId)) throw new CommandError('Unknown design.', 'validation');
+      if ((cmd.type === 'exterior.design' || cmd.type === 'exterior.favorite') && !ext.designs.some((d) => d.id === cmd.designId)) throw new CommandError('Unknown design.', 'validation');
+      if (cmd.type === 'exterior.timer' && !ext.timers.some((t) => t.id === cmd.timerId)) throw new CommandError('Unknown timer.', 'validation');
       return;
     }
     case 'lights.setArea':

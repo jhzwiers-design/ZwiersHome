@@ -224,8 +224,21 @@ function apply(d: HomeSnapshot, cmd: Command): string | undefined {
       x.color = des.colors[0]!;
       x.zones.forEach((z, i) => (z.color = des.colors[i % des.colors.length]!));
       x.activeDesignId = des.id;
+      x.recentDesignIds = [des.id, ...x.recentDesignIds.filter((r) => r !== des.id)].slice(0, 6);
       x.lastChanged = now;
       touch(x.deviceId);
+      return;
+    }
+    case 'exterior.favorite': {
+      d.exterior!.designs.find((q) => q.id === cmd.designId)!.favorite = cmd.favorite;
+      return;
+    }
+    case 'exterior.timer': {
+      d.exterior!.timers.find((q) => q.id === cmd.timerId)!.enabled = cmd.enabled;
+      return;
+    }
+    case 'exterior.autopilot': {
+      d.exterior!.autopilot.enabled = cmd.enabled;
       return;
     }
     case 'lights.setArea':

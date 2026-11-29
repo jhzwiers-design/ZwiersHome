@@ -11,13 +11,14 @@
  * (validated, pending → success/failure), so the Home Assistant data source can
  * replace the sample data without touching this screen.
  */
-import { Check, Palette, Power, Sparkles, SwatchBook, Waypoints } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { CalendarClock, Check, Clover, Egg, Flag, Flower2, Ghost, Heart, Leaf, Lightbulb, Palette, PartyPopper, Power, Search, Snowflake, Sparkles, Star, SwatchBook, TreePine, Trophy, Waypoints, Wheat, type LucideIcon } from 'lucide-react';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { usePreferences } from '@/store/preferences';
 import { RangeSlider, Toggle } from '@/components/controls';
 import { Section } from '@/components/layout-parts';
 import { cx, Spinner } from '@/components/primitives';
 import { StatusIndicator } from '@/components/Status';
-import type { ExteriorLighting as Ext, GemstoneDesign, GemstoneEffect, HomeSnapshot } from '@/data/types';
+import type { DesignFolder, DesignIcon, ExteriorLighting as Ext, GemstoneDesign, GemstoneEffect, GemstoneTimer, HomeSnapshot } from '@/data/types';
 import { useHome, usePendingKey } from '@/store/home';
 
 const PRESETS: { name: string; hex: string }[] = [
@@ -72,14 +73,17 @@ export function ExteriorLightingPanel({ s }: { s: HomeSnapshot }) {
   return (
     <div className="flex flex-col gap-4 md:gap-5">
       <Hero s={s} ext={ext} />
+      <QuickJump />
+      <Library s={s} ext={ext} />
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-2">
-        <ColourCard s={s} ext={ext} />
-        <EffectCard s={s} ext={ext} />
+        <div id="ext-colour" className="scroll-mt-28"><ColourCard s={s} ext={ext} /></div>
+        <div id="ext-effect" className="scroll-mt-28"><EffectCard s={s} ext={ext} /></div>
       </div>
       <div className="grid grid-cols-1 gap-4 md:gap-5 lg:grid-cols-12">
         <Zones s={s} ext={ext} className="lg:col-span-5" />
-        <Designs s={s} ext={ext} className="lg:col-span-7" />
+        <div id="ext-schedule" className="scroll-mt-28 lg:col-span-7"><Schedule s={s} ext={ext} /></div>
       </div>
+      <NowPlayingBar s={s} ext={ext} />
     </div>
   );
 }
@@ -98,6 +102,8 @@ function Hero({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
   const design = ext.designs.find((d) => d.id === ext.activeDesignId);
   const zoneColors = ext.zones.filter((z) => z.on).map((z) => z.color);
   const effectName = EFFECTS.find((e) => e.id === ext.effect)?.name ?? ext.effect;
+  const clock = usePreferences((p) => p.clock);
+  const timer = ext.timers.find((t) => t.enabled && t.designId === ext.activeDesignId);
   const onZones = ext.zones.filter((z) => z.on).length;
   return (
     <Section
@@ -110,7 +116,10 @@ function Hero({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
       <div className="rounded-[18px] bg-[var(--video-bg)] p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-label text-[var(--video-muted)]">{ext.on ? 'Showing now' : 'Off'}</p>
+            <p className="text-label text-[var(--video-muted)]">
+              {ext.on ? 'Showing now' : 'Off'}
+              {ext.on && timer && ` · timer until ${timeLabel(timer.end, clock)}`}
+            </p>
             <p className="text-h2 font-semibold tracking-[-0.02em] text-[var(--video-fg)]">{ext.on ? (design?.name ?? 'Custom look') : 'Exterior lights are off'}</p>
           </div>
           {ext.on && (
@@ -281,39 +290,242 @@ function ZoneRow({ s, ext, zoneId }: { s: HomeSnapshot; ext: Ext; zoneId: string
   );
 }
 
-function Designs({ s, ext, className }: { s: HomeSnapshot; ext: Ext; className?: string }) {
+const ICONS: Record<DesignIcon, LucideIcon> = {
+  bulb: Lightbulb, snow: Snowflake, leaf: Leaf, wheat: Wheat, tree: TreePine, sparkles: Sparkles, heart: Heart,
+  clover: Clover, egg: Egg, flag: Flag, ghost: Ghost, party: PartyPopper, trophy: Trophy, flower: Flower2,
+};
+const FOLDER_NAME: Record<DesignFolder, string> = { everyday: 'Everyday', holidays: 'Holidays', seasons: 'Seasons', sports: 'Sports' };
+type LibFilter = 'favorites' | 'recent' | DesignFolder | 'all';
+
+/** Big entry buttons, like the Gemstone app's Colors / Music / Create row. */
+function QuickJump() {
+  const items: { id: string; label: string; icon: LucideIcon }[] = [
+    { id: 'ext-library', label: 'Designs', icon: SwatchBook },
+    { id: 'ext-colour', label: 'Colour', icon: Palette },
+    { id: 'ext-effect', label: 'Effects', icon: Waypoints },
+    { id: 'ext-schedule', label: 'Schedule', icon: CalendarClock },
+  ];
   return (
-    <Section title="Saved designs" subtitle="One tap sets colours, effect and speed" icon={SwatchBook} className={className}>
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {ext.designs.map((d) => (
-          <DesignButton key={d.id} s={s} ext={ext} design={d} />
-        ))}
+    <nav aria-label="Exterior lighting sections" className="grid grid-cols-4 gap-2">
+      {items.map((it) => {
+        const Icon = it.icon;
+        return (
+          <button
+            key={it.id}
+            type="button"
+            aria-controls={it.id}
+            onClick={() => document.getElementById(it.id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}
+            className="tile lift flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[18px]! px-2 py-3 text-label font-medium text-fg-2 hover:text-fg active:scale-[0.97]"
+          >
+            <Icon aria-hidden className="size-5 text-[var(--tone-ink)]" strokeWidth={1.8} />
+            {it.label}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Design library: favourites, recently played, folders, search; one tap applies. */
+function Library({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
+  const [filter, setFilter] = useState<LibFilter>('favorites');
+  const [q, setQ] = useState('');
+  const shown = useMemo(() => {
+    const byQ = (d: GemstoneDesign) => !q || d.name.toLowerCase().includes(q.toLowerCase());
+    if (q) return ext.designs.filter(byQ);
+    if (filter === 'favorites') return ext.designs.filter((d) => d.favorite);
+    if (filter === 'recent') return ext.recentDesignIds.map((id) => ext.designs.find((d) => d.id === id)!).filter(Boolean);
+    if (filter === 'all') return ext.designs;
+    return ext.designs.filter((d) => d.folder === filter);
+  }, [ext.designs, ext.recentDesignIds, filter, q]);
+  const chips: { id: LibFilter; label: string; icon?: LucideIcon }[] = [
+    { id: 'favorites', label: 'Favourites', icon: Star },
+    { id: 'recent', label: 'Recent', icon: CalendarClock },
+    { id: 'holidays', label: 'Holidays' },
+    { id: 'everyday', label: 'Everyday' },
+    { id: 'seasons', label: 'Seasons' },
+    { id: 'sports', label: 'Sports' },
+    { id: 'all', label: 'All' },
+  ];
+  return (
+    <div id="ext-library" className="scroll-mt-28">
+      <Section title="Designs" subtitle={`${ext.designs.length} saved · tap to play`} icon={SwatchBook}>
+        <div className="flex flex-col gap-3">
+          <label className="relative block">
+            <span className="sr-only">Search designs</span>
+            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" strokeWidth={1.8} />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search designs"
+              className="h-11 w-full rounded-full border border-rule bg-surface-2 pr-4 pl-10 text-body text-fg placeholder:text-muted focus:border-accent focus:outline-none"
+            />
+          </label>
+          {!q && (
+            <div role="tablist" aria-label="Design folders" className="rail -mx-1 flex gap-2 px-1">
+              {chips.map((c) => {
+                const sel = filter === c.id;
+                const Icon = c.icon;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={sel}
+                    onClick={() => setFilter(c.id)}
+                    className={cx(
+                      'inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-label font-medium transition-colors duration-[var(--dur)]',
+                      sel ? 'border-accent bg-accent text-on-accent' : 'border-rule bg-surface-2 text-fg-2 hover:text-fg',
+                    )}
+                  >
+                    {Icon && <Icon aria-hidden className="size-3.5" strokeWidth={2} />}
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          <div key={q ? 'q' : filter} className="animate-zh-in grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.length === 0 ? (
+              <p className="col-span-full py-6 text-center text-body text-muted">{q ? 'No designs match.' : filter === 'favorites' ? 'Tap the star on any design to add it here.' : 'Nothing here yet.'}</p>
+            ) : (
+              shown.map((d) => <DesignTile key={d.id} s={s} ext={ext} design={d} />)
+            )}
+          </div>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+function DesignTile({ s, ext, design }: { s: HomeSnapshot; ext: Ext; design: GemstoneDesign }) {
+  const { run, disabled } = useExtState(s, ext);
+  const pending = usePendingKey(`exterior:design:${design.id}`);
+  const favPending = usePendingKey(`exterior:fav:${design.id}`);
+  const active = ext.on && ext.activeDesignId === design.id;
+  const Icon = ICONS[design.icon];
+  const effectName = EFFECTS.find((e) => e.id === design.effect)?.name ?? design.effect;
+  return (
+    <div className={cx('relative flex items-center gap-3 rounded-[18px] border p-2.5 pr-1.5 transition-[border-color,background-color] duration-[var(--dur)]', active ? 'border-accent bg-accent-soft' : 'border-rule bg-surface-2')}>
+      <button
+        type="button"
+        disabled={disabled || !!pending}
+        aria-pressed={active}
+        aria-label={`Play ${design.name}`}
+        onClick={() => run({ type: 'exterior.design', designId: design.id }, { pending: 'Applying design…', success: `${design.name} on` })}
+        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left transition-transform duration-[var(--dur)] active:scale-[0.98] disabled:opacity-60"
+      >
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[14px]" style={{ background: `color-mix(in srgb, ${design.colors[0]} 22%, transparent)` }}>
+          {pending ? <Spinner className="size-4" /> : <Icon className="size-5" style={{ color: design.colors[0] === '#ffffff' || design.colors[0] === '#eef3ff' ? 'var(--fg-2)' : design.colors[0] }} strokeWidth={1.9} />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <span className={cx('truncate text-body font-medium', active ? 'text-accent-ink' : 'text-fg')}>{design.name}</span>
+            {active && <Check aria-hidden className="size-4 shrink-0 text-accent-ink" strokeWidth={2.6} />}
+          </span>
+          <LightStrip className="mt-1.5 h-1.5" colors={design.colors} effect={design.effect} speed={design.speed} on brightness={100} />
+          <span className="mt-1 block text-micro text-muted">
+            {FOLDER_NAME[design.folder]} · {effectName}
+          </span>
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-pressed={design.favorite}
+        aria-label={design.favorite ? `Remove ${design.name} from favourites` : `Add ${design.name} to favourites`}
+        disabled={!!favPending}
+        onClick={() => run({ type: 'exterior.favorite', designId: design.id, favorite: !design.favorite }, { pending: 'Saving…', success: design.favorite ? `${design.name} removed from favourites` : `${design.name} added to favourites` })}
+        className="grid size-11 shrink-0 place-items-center rounded-full text-muted transition-transform hover:text-fg active:scale-90"
+      >
+        <Star aria-hidden className={cx('size-5', design.favorite && 'fill-[var(--map-lit)] text-[var(--map-lit)]')} strokeWidth={1.8} />
+      </button>
+    </div>
+  );
+}
+
+function timeLabel(t: string, clock: '12h' | '24h') {
+  const m = /^(sunset|sunrise)([+-]\d+)?$/.exec(t);
+  if (m) {
+    const n = m[2] ? Number(m[2]) : 0;
+    const base = m[1] === 'sunset' ? 'Sunset' : 'Sunrise';
+    return n ? `${base} ${n < 0 ? '−' : '+'} ${Math.abs(n)} min` : base;
+  }
+  if (clock === '24h') return t;
+  const [h = 0, mm = 0] = t.split(':').map(Number);
+  return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** Timers ("Sunset − 30 min → 11:59 PM") and Autopilot for holidays. */
+function Schedule({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
+  const { run, disabled } = useExtState(s, ext);
+  const clock = usePreferences((p) => p.clock);
+  const apPending = usePendingKey('exterior:autopilot');
+  const fmtDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return (
+    <Section title="Schedule" subtitle="Timers and holiday Autopilot" icon={CalendarClock}>
+      <p className="mb-2 text-label font-medium text-muted">Timers</p>
+      {ext.timers.map((t) => (
+        <TimerRow key={t.id} s={s} ext={ext} timer={t} label={`${timeLabel(t.start, clock)} → ${timeLabel(t.end, clock)}`} />
+      ))}
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-rule pt-4">
+        <div>
+          <p className="text-lead text-fg">Autopilot</p>
+          <p className="text-label text-muted">Plays holiday designs on their dates.</p>
+        </div>
+        <Toggle checked={ext.autopilot.enabled} disabled={disabled} pending={!!apPending} label="Autopilot" onChange={(on) => run({ type: 'exterior.autopilot', enabled: on }, { pending: 'Saving…', success: `Autopilot ${on ? 'on' : 'off'}` })} />
       </div>
+      <ul className={cx('mt-3 space-y-2 transition-opacity duration-[var(--dur)]', !ext.autopilot.enabled && 'opacity-55')} aria-label="Upcoming Autopilot designs">
+        {ext.autopilot.upcoming.map((u) => {
+          const d = ext.designs.find((x) => x.id === u.designId);
+          return (
+            <li key={u.id} className="flex items-center gap-3 rounded-[14px] bg-surface-2 px-3 py-2.5">
+              <span className="w-14 shrink-0 text-label font-medium text-fg-2">{fmtDate(u.date)}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-body text-fg">{u.name}</span>
+                {d && <LightStrip className="mt-1 h-1" colors={d.colors} effect={d.effect} speed={d.speed} on brightness={100} />}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
     </Section>
   );
 }
 
-function DesignButton({ s, ext, design }: { s: HomeSnapshot; ext: Ext; design: GemstoneDesign }) {
+function TimerRow({ s, ext, timer, label }: { s: HomeSnapshot; ext: Ext; timer: GemstoneTimer; label: string }) {
   const { run, disabled } = useExtState(s, ext);
-  const pending = usePendingKey(`exterior:design:${design.id}`);
-  const active = ext.on && ext.activeDesignId === design.id;
-  const effectName = EFFECTS.find((e) => e.id === design.effect)?.name ?? design.effect;
+  const pending = usePendingKey(`exterior:timer:${timer.id}`);
+  const d = ext.designs.find((x) => x.id === timer.designId);
   return (
-    <button
-      type="button"
-      disabled={disabled || !!pending}
-      aria-pressed={active}
-      onClick={() => run({ type: 'exterior.design', designId: design.id }, { pending: 'Applying design…', success: `${design.name} on` })}
-      className={cx(
-        'flex min-h-16 flex-col gap-2.5 rounded-[18px] border p-3.5 text-left transition-[border-color,background-color,transform] duration-[var(--dur)] active:scale-[0.98] disabled:opacity-60',
-        active ? 'border-accent bg-accent-soft' : 'border-rule bg-surface-2 hover:border-rule-strong',
-      )}
-    >
-      <LightStrip className="h-2" colors={design.colors} effect={design.effect} speed={design.speed} on brightness={100} />
-      <span className="flex items-center justify-between gap-2">
-        <span className={cx('text-body font-medium', active ? 'text-accent-ink' : 'text-fg')}>{design.name}</span>
-        {pending ? <Spinner className="size-3.5" /> : active ? <Check aria-hidden className="size-4 text-accent-ink" strokeWidth={2.6} /> : <span className="text-micro text-muted">{effectName}</span>}
-      </span>
-    </button>
+    <div className="flex items-center gap-3 rounded-[16px] border border-rule p-3">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-body font-medium text-fg">{d?.name ?? 'Design'}</p>
+        <p className="text-label text-muted">{label} · every day</p>
+        {d && <LightStrip className="mt-2 h-1.5" colors={d.colors} effect={d.effect} speed={d.speed} on={timer.enabled} brightness={100} />}
+      </div>
+      <Toggle checked={timer.enabled} disabled={disabled} pending={!!pending} label={`${d?.name ?? 'Timer'} timer`} onChange={(on) => run({ type: 'exterior.timer', timerId: timer.id, enabled: on }, { pending: 'Saving…', success: `Timer ${on ? 'on' : 'off'}` })} />
+    </div>
+  );
+}
+
+/** Phones: a compact "Now playing" bar that stays above the tab bar while scrolling Exterior. */
+function NowPlayingBar({ s, ext }: { s: HomeSnapshot; ext: Ext }) {
+  const { run, reachable, disabled } = useExtState(s, ext);
+  const pending = usePendingKey('exterior:power');
+  const design = ext.designs.find((d) => d.id === ext.activeDesignId);
+  const colors = ext.zones.filter((z) => z.on).map((z) => z.color);
+  if (!reachable) return null;
+  return (
+    <div className="sticky bottom-[calc(var(--bottom-nav-h)+20px)] z-10 md:hidden">
+      <div className="flex items-center gap-3 rounded-[20px] border border-rule bg-[var(--video-bg)]/95 p-3 shadow-[var(--shadow)] backdrop-blur-xl">
+        <div className="min-w-0 flex-1">
+          <p className="text-micro font-semibold tracking-[0.08em] text-[var(--video-muted)] uppercase">{ext.on ? 'Now playing' : 'Exterior off'}</p>
+          <p className="truncate text-body font-medium text-[var(--video-fg)]">{ext.on ? (design?.name ?? 'Custom look') : 'Gemstone Lights'}</p>
+          <LightStrip className="mt-1.5 h-1.5" colors={colors.length ? colors : [ext.color]} effect={ext.effect} speed={ext.speed} on={ext.on} brightness={ext.brightness} />
+        </div>
+        <Toggle checked={ext.on} disabled={disabled} pending={!!pending} label="Exterior lights" onChange={(on) => run({ type: 'exterior.set', on }, { pending: on ? 'Turning on…' : 'Turning off…', success: `Exterior lights ${on ? 'on' : 'off'}` })} />
+      </div>
+    </div>
   );
 }
